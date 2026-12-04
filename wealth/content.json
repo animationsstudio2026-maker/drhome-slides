@@ -343,6 +343,918 @@
     "#moneytips"
    ],
    "nfa": false
+  },
+  {
+   "label": "MONEY RULES",
+   "q": "Are you serious about building wealth?",
+   "a": "Then learn why a cash cushion comes first",
+   "slides": [
+    [
+     "Investing without a cushion is fragile.",
+     "One surprise bill can force you to sell at the worst time."
+    ],
+    [
+     "An emergency fund buys you time.",
+     "Time to think instead of panic."
+    ],
+    [
+     "Start with one month of essentials.",
+     "Rent, food, transport, minimum payments. Then build from there."
+    ],
+    [
+     "Keep it boring and reachable.",
+     "Separate account. Easy to access. Not invested in anything volatile."
+    ],
+    [
+     "Peace of mind is a return too.",
+     "Calm people make better money decisions."
+    ]
+   ],
+   "takeaway": "Open a separate account today and automate a small weekly transfer into it.",
+   "series": null,
+   "caption": "Protect the base before you build the tower.",
+   "hashtags": [
+    "#fyp",
+    "#emergencyfund",
+    "#personalfinance",
+    "#moneytips",
+    "#financialliteracy"
+   ],
+   "nfa": true
+  },
+  {
+   "label": "CASE STUDY",
+   "q": "Are you serious about business?",
+   "a": "Then learn what McDonald's really sells",
+   "slides": [
+    [
+     "Most McDonald's restaurants are franchised.",
+     "Independent owners run them. McDonald's runs the system."
+    ],
+    [
+     "The brand often controls the location.",
+     "McDonald's owns or leases much of the land and buildings."
+    ],
+    [
+     "Franchisees pay to use the property.",
+     "Rent is one of its biggest income streams."
+    ],
+    [
+     "Burgers bring the customers.",
+     "Real estate helps bring the steady income."
+    ],
+    [
+     "Look past the product.",
+     "Ask where the reliable money actually comes from."
+    ]
+   ],
+   "takeaway": "Pick a business you use weekly and find out how it really earns money.",
+   "series": "Part 2 tomorrow",
+   "caption": "The product is not always the business. Part 1 of 2.",
+   "hashtags": [
+    "#fyp",
+    "#businesscasestudy",
+    "#entrepreneur",
+    "#realestate",
+    "#businesstips"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "WEALTH MINDSET",
+   "q": "Are you serious about becoming rich?",
+   "a": "Then learn what two people do with one raise",
+   "slides": [
+    [
+     "Two people get the same raise.",
+     "Same job. Same new number on the paycheck."
+    ],
+    [
+     "Person A upgrades everything.",
+     "New car payment, bigger rent, more takeout."
+    ],
+    [
+     "Person B upgrades one thing.",
+     "Then sends the rest to savings and debt."
+    ],
+    [
+     "A year later, they look the same.",
+     "Ten years later, they live in different worlds."
+    ],
+    [
+     "The raise was never the difference.",
+     "What they did next was."
+    ]
+   ],
+   "takeaway": "Decide where your next raise goes before it arrives.",
+   "series": null,
+   "caption": "Income is what you earn. Wealth is what you keep.",
+   "hashtags": [
+    "#fyp",
+    "#wealthmindset",
+    "#richmindset",
+    "#moneytips",
+    "#personalfinance"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "SIDE HUSTLES",
+   "q": "Are you serious about making extra money?",
+   "a": "Then learn why side hustles fail in month one",
+   "slides": [
+    [
+     "They start with tools, not customers.",
+     "Logo, website, business cards. Zero buyers."
+    ],
+    [
+     "They expect fast results.",
+     "Month one is for learning, not for profit."
+    ],
+    [
+     "They pick something they can't sustain.",
+     "If it drains you in week two, it won't last."
+    ],
+    [
+     "They never ask anyone to pay.",
+     "Selling feels awkward, so they avoid it."
+    ],
+    [
+     "The fix is simple, not easy.",
+     "Find one paying customer before building anything else."
+    ]
+   ],
+   "takeaway": "Message three people this week who might pay for your skill.",
+   "series": null,
+   "caption": "Customers first. Everything else later.",
+   "hashtags": [
+    "#fyp",
+    "#sidehustle",
+    "#entrepreneur",
+    "#smallbusiness",
+    "#businesstips"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "CASE STUDY",
+   "q": "Are you serious about business?",
+   "a": "Then learn how McDonald's earns from franchisees",
+   "slides": [
+    [
+     "Franchisees invest their own money.",
+     "They fund much of the cost of opening and running a restaurant."
+    ],
+    [
+     "They pay ongoing fees.",
+     "Royalties based on sales, plus rent where McDonald's controls the site."
+    ],
+    [
+     "Their sales become McDonald's revenue stream.",
+     "When franchisees sell more, fees can grow too."
+    ],
+    [
+     "The system is the product.",
+     "Recipes, branding, training and supply chain, rented to operators."
+    ],
+    [
+     "Scale came from other people's capital.",
+     "That is the core lesson of franchising."
+    ]
+   ],
+   "takeaway": "Ask how a business could grow using a repeatable system, not just your own hours.",
+   "series": null,
+   "caption": "Build a system others pay to use. Part 2 of 2.",
+   "hashtags": [
+    "#fyp",
+    "#franchise",
+    "#businesscasestudy",
+    "#entrepreneur",
+    "#businessmodel"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "PSYCHOLOGY OF SELLING",
+   "q": "Are you serious about your money?",
+   "a": "Then learn why free shipping makes you spend more",
+   "slides": [
+    [
+     "Shipping fees feel like a penalty.",
+     "Paying for nothing you can hold stings."
+    ],
+    [
+     "So stores set a free shipping threshold.",
+     "Spend a little more, and the fee disappears."
+    ],
+    [
+     "You add an item to avoid the fee.",
+     "Often the extra item costs more than shipping."
+    ],
+    [
+     "The word free changes your math.",
+     "It feels like a gain, so you stop comparing."
+    ],
+    [
+     "Shipping is still paid somewhere.",
+     "Often it is built into prices or minimums."
+    ]
+   ],
+   "takeaway": "Before adding items to reach free shipping, compare the extra cost to the fee.",
+   "series": null,
+   "caption": "Free is one of the most expensive words in retail.",
+   "hashtags": [
+    "#fyp",
+    "#marketing",
+    "#consumerpsychology",
+    "#moneytips",
+    "#onlineshopping"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "WEALTH MINDSET",
+   "q": "Are you serious about becoming rich?",
+   "a": "Then learn assets vs paychecks",
+   "slides": [
+    [
+     "A paycheck stops when you stop.",
+     "Your income is tied to your hours."
+    ],
+    [
+     "An asset can earn without your time.",
+     "Businesses, investments, intellectual property, systems."
+    ],
+    [
+     "Most people only build paychecks.",
+     "They work harder for a bigger number."
+    ],
+    [
+     "Wealthy people turn paychecks into assets.",
+     "Income becomes the seed, not the harvest."
+    ],
+    [
+     "Ask one question about your money.",
+     "Does this pay me once, or keep paying me?"
+    ]
+   ],
+   "takeaway": "Write down one asset you could start building this year.",
+   "series": null,
+   "caption": "Work for income. Then make income work.",
+   "hashtags": [
+    "#fyp",
+    "#wealthmindset",
+    "#financialliteracy",
+    "#passiveincome",
+    "#richmindset"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "MONEY RULES",
+   "q": "Are you serious about your money?",
+   "a": "Then learn how lifestyle creep steals your raises",
+   "slides": [
+    [
+     "You earn more and still feel broke.",
+     "That feeling has a name: lifestyle creep."
+    ],
+    [
+     "Spending rises quietly with income.",
+     "Small upgrades become new normals."
+    ],
+    [
+     "New normals are hard to undo.",
+     "Downgrading feels like losing."
+    ],
+    [
+     "The gap is where wealth lives.",
+     "Earnings minus spending is what you can build with."
+    ],
+    [
+     "You can still enjoy upgrades.",
+     "Choose them on purpose, not by default."
+    ]
+   ],
+   "takeaway": "Save at least half of your next raise before your lifestyle notices it.",
+   "series": null,
+   "caption": "Upgrade on purpose, not on autopilot.",
+   "hashtags": [
+    "#fyp",
+    "#lifestylecreep",
+    "#personalfinance",
+    "#moneytips",
+    "#budgeting"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "PSYCHOLOGY OF SELLING",
+   "q": "Are you serious about your money?",
+   "a": "Then learn how holiday sales make you spend",
+   "slides": [
+    [
+     "The season itself creates urgency.",
+     "Gifts, deadlines and traditions all push you to act."
+    ],
+    [
+     "Doorbuster deals pull you in.",
+     "One great price can get you through the door."
+    ],
+    [
+     "The rest of the cart pays for it.",
+     "Stores hope you buy more once you are there."
+    ],
+    [
+     "Gift guides decide for you.",
+     "Curated lists remove the effort of thinking."
+    ],
+    [
+     "Festive design lowers your guard.",
+     "Music, lights and warmth make spending feel good."
+    ]
+   ],
+   "takeaway": "Write a gift list with a total budget before you open any store or app.",
+   "series": "Part 2 tomorrow",
+   "caption": "The season is real. So is the strategy. Part 1 of 3.",
+   "hashtags": [
+    "#fyp",
+    "#holidayshopping",
+    "#consumerpsychology",
+    "#marketing",
+    "#moneytips"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "SIDE HUSTLES",
+   "q": "Are you serious about starting a business?",
+   "a": "Then learn how to price a service",
+   "slides": [
+    [
+     "Do not start with the cheapest price.",
+     "Low prices attract the most demanding clients."
+    ],
+    [
+     "Start from the value you create.",
+     "What problem do you solve, and what is it worth?"
+    ],
+    [
+     "Check what others charge.",
+     "Find the range, then place yourself in it honestly."
+    ],
+    [
+     "Price the project, not just the hour.",
+     "Clients buy outcomes, not your time."
+    ],
+    [
+     "Raise prices as demand grows.",
+     "A full calendar is a signal, not a trophy."
+    ]
+   ],
+   "takeaway": "Look up five competitors and write down their price range today.",
+   "series": null,
+   "caption": "Your price tells people what to expect.",
+   "hashtags": [
+    "#fyp",
+    "#pricing",
+    "#freelancing",
+    "#sidehustle",
+    "#smallbusiness"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "CASE STUDY",
+   "q": "Are you serious about business?",
+   "a": "Then learn how Starbucks gets paid before you order",
+   "slides": [
+    [
+     "Customers load money in advance.",
+     "Gift cards and the app hold balances before any coffee is made."
+    ],
+    [
+     "Starbucks holds that money first.",
+     "It shows up as customer balances on its books."
+    ],
+    [
+     "Rewards keep balances topped up.",
+     "Loyalty perks encourage people to reload and return."
+    ],
+    [
+     "Some balances never get spent.",
+     "Forgotten gift card money is a known part of the model."
+    ],
+    [
+     "The lesson is about cash timing.",
+     "Getting paid upfront is a powerful advantage."
+    ]
+   ],
+   "takeaway": "Think about how your own business or offer could get paid before delivery.",
+   "series": null,
+   "caption": "Get paid first. Deliver second.",
+   "hashtags": [
+    "#fyp",
+    "#businesscasestudy",
+    "#starbucks",
+    "#entrepreneur",
+    "#businessmodel"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "PSYCHOLOGY OF SELLING",
+   "q": "Are you serious about your money?",
+   "a": "Then learn what buy now, pay later really costs",
+   "slides": [
+    [
+     "Small payments make big prices feel small.",
+     "Four payments feel easier than one total."
+    ],
+    [
+     "It is still a loan.",
+     "You owe the full amount, just later."
+    ],
+    [
+     "Late payments can cost you.",
+     "Fees and penalties depend on the provider's terms."
+    ],
+    [
+     "Multiple plans stack up quietly.",
+     "Several small payments can add up to a big monthly bill."
+    ],
+    [
+     "Easy checkout means less hesitation.",
+     "Removing friction is the point of the design."
+    ]
+   ],
+   "takeaway": "Before using pay later, add up every plan you already owe on.",
+   "series": "Part 3 tomorrow",
+   "caption": "Splitting the price doesn't shrink it. Part 2 of 3.",
+   "hashtags": [
+    "#fyp",
+    "#buynowpaylater",
+    "#holidayshopping",
+    "#personalfinance",
+    "#moneytips"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "MONEY RULES",
+   "q": "Are you serious about your money?",
+   "a": "Then learn how credit card interest works against you",
+   "slides": [
+    [
+     "Carrying a balance costs you interest.",
+     "Interest is charged on what you leave unpaid."
+    ],
+    [
+     "Interest can compound.",
+     "You can end up paying interest on past interest."
+    ],
+    [
+     "Minimum payments keep you in longer.",
+     "Paying only the minimum stretches the debt out for years."
+    ],
+    [
+     "Card rates are often high.",
+     "Check your statement for your actual APR."
+    ],
+    [
+     "Compounding works both ways.",
+     "It builds wealth for savers and costs borrowers."
+    ]
+   ],
+   "takeaway": "Find your card's APR on your statement and pay more than the minimum this month.",
+   "series": null,
+   "caption": "Make compounding work for you, not against you.",
+   "hashtags": [
+    "#fyp",
+    "#creditcarddebt",
+    "#personalfinance",
+    "#debtfree",
+    "#financialliteracy"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "WEALTH MINDSET",
+   "q": "Are you serious about becoming rich?",
+   "a": "Then learn why the wealthy know their numbers",
+   "slides": [
+    [
+     "Ask most people what they spent last month.",
+     "Most will guess."
+    ],
+    [
+     "The wealthy tend to know.",
+     "Income, spending, savings rate, net worth."
+    ],
+    [
+     "What you track, you can improve.",
+     "Numbers turn feelings into decisions."
+    ],
+    [
+     "It is not about obsessing.",
+     "A simple monthly check is enough."
+    ],
+    [
+     "Clarity beats anxiety.",
+     "Not knowing is often more stressful than the truth."
+    ]
+   ],
+   "takeaway": "Write down your income, spending and savings for last month tonight.",
+   "series": null,
+   "caption": "You can't grow what you don't measure.",
+   "hashtags": [
+    "#fyp",
+    "#wealthmindset",
+    "#moneytips",
+    "#budgeting",
+    "#financialliteracy"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "PSYCHOLOGY OF SELLING",
+   "q": "Are you serious about your money?",
+   "a": "Then learn to spend without January regret",
+   "slides": [
+    [
+     "Set your total before you shop.",
+     "One number for the whole season."
+    ],
+    [
+     "Split it by person.",
+     "Know what each gift can cost before you look."
+    ],
+    [
+     "Pay with money you already have.",
+     "Avoid carrying holiday costs into the new year."
+    ],
+    [
+     "Wait before extra purchases.",
+     "If it's not on the list, sleep on it."
+    ],
+    [
+     "Gifts are about meaning, not price.",
+     "Thoughtful often beats expensive."
+    ]
+   ],
+   "takeaway": "Set your holiday total today and track every purchase against it.",
+   "series": null,
+   "caption": "Enjoy December. Thank yourself in January. Part 3 of 3.",
+   "hashtags": [
+    "#fyp",
+    "#holidaybudget",
+    "#personalfinance",
+    "#moneytips",
+    "#savingmoney"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "MONEY RULES",
+   "q": "Are you serious about building wealth?",
+   "a": "Then learn how compound interest really works",
+   "slides": [
+    [
+     "Simple interest pays on what you put in.",
+     "Compound interest also pays on what you've earned."
+    ],
+    [
+     "Your gains start earning their own gains.",
+     "Growth builds on growth."
+    ],
+    [
+     "Early years look slow.",
+     "Most of the visible growth tends to come later."
+    ],
+    [
+     "Time is the main ingredient.",
+     "The longer money compounds, the stronger the effect."
+    ],
+    [
+     "Returns are never guaranteed.",
+     "Real investments rise and fall along the way."
+    ]
+   ],
+   "takeaway": "Use a free compound interest calculator to model your own savings plan.",
+   "series": "Part 2 tomorrow",
+   "caption": "Growth on growth. Part 1 of 3.",
+   "hashtags": [
+    "#fyp",
+    "#compoundinterest",
+    "#investing101",
+    "#personalfinance",
+    "#financialliteracy"
+   ],
+   "nfa": true
+  },
+  {
+   "label": "SIDE HUSTLES",
+   "q": "Are you serious about making extra money?",
+   "a": "Then learn how reselling actually works",
+   "slides": [
+    [
+     "Buy below market, sell at market.",
+     "That gap is your margin."
+    ],
+    [
+     "Profit is not the sale price.",
+     "Subtract fees, shipping, supplies and your time."
+    ],
+    [
+     "Knowledge is the real edge.",
+     "Knowing what sells, and for how much, takes research."
+    ],
+    [
+     "Check sold listings, not asking prices.",
+     "What items actually sold for is what matters."
+    ],
+    [
+     "Start small and track everything.",
+     "Learn on cheap items before risking more."
+    ]
+   ],
+   "takeaway": "Pick one category you know and study its sold listings for a week.",
+   "series": null,
+   "caption": "Margin is made when you buy.",
+   "hashtags": [
+    "#fyp",
+    "#reselling",
+    "#sidehustle",
+    "#makemoneyonline",
+    "#entrepreneur"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "CASE STUDY",
+   "q": "Are you serious about business?",
+   "a": "Then learn how Trader Joe's sells mostly its own brand",
+   "slides": [
+    [
+     "Most items carry the Trader Joe's name.",
+     "Its own label fills much of the shelf."
+    ],
+    [
+     "Own brands give more control.",
+     "Over price, packaging and what is on the shelf."
+    ],
+    [
+     "Fewer products, chosen carefully.",
+     "A smaller selection than a typical supermarket."
+    ],
+    [
+     "Fewer choices make shopping easier.",
+     "Less comparing, quicker decisions."
+    ],
+    [
+     "The brand becomes the reason to visit.",
+     "You can only buy those items there."
+    ]
+   ],
+   "takeaway": "Ask what your business offers that customers can't get anywhere else.",
+   "series": null,
+   "caption": "Own the product, own the customer.",
+   "hashtags": [
+    "#fyp",
+    "#businesscasestudy",
+    "#traderjoes",
+    "#branding",
+    "#entrepreneur"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "MONEY RULES",
+   "q": "Are you serious about building wealth?",
+   "a": "Then learn the Rule of 72",
+   "slides": [
+    [
+     "A quick way to estimate doubling time.",
+     "Divide 72 by the annual growth rate."
+    ],
+    [
+     "At 6% a year, about 12 years.",
+     "72 divided by 6 equals 12."
+    ],
+    [
+     "At 9% a year, about 8 years.",
+     "Higher growth, faster doubling."
+    ],
+    [
+     "It works for debt too.",
+     "High interest debt can double what you owe quickly."
+    ],
+    [
+     "It is an estimate, not a promise.",
+     "Real returns change year to year."
+    ]
+   ],
+   "takeaway": "Divide 72 by your savings or debt rate to see its doubling time.",
+   "series": "Part 3 tomorrow",
+   "caption": "A simple shortcut for a powerful idea. Part 2 of 3.",
+   "hashtags": [
+    "#fyp",
+    "#ruleof72",
+    "#compoundinterest",
+    "#investing101",
+    "#financialliteracy"
+   ],
+   "nfa": true
+  },
+  {
+   "label": "WEALTH MINDSET",
+   "q": "Are you serious about becoming rich?",
+   "a": "Then learn why real wealth is what you don't see",
+   "slides": [
+    [
+     "You see what people spend.",
+     "Cars, clothes, trips and dinners."
+    ],
+    [
+     "You don't see what they keep.",
+     "Savings, investments and paid-off debt are invisible."
+    ],
+    [
+     "Spending can signal less wealth.",
+     "Money spent on show is money not growing."
+    ],
+    [
+     "Quiet money compounds.",
+     "No one claps for an investment account."
+    ],
+    [
+     "Judge your progress privately.",
+     "Your net worth matters more than your image."
+    ]
+   ],
+   "takeaway": "Stop comparing your life to what others post. Compare your net worth to last year.",
+   "series": null,
+   "caption": "Wealth is quiet.",
+   "hashtags": [
+    "#fyp",
+    "#wealthmindset",
+    "#richmindset",
+    "#quietwealth",
+    "#moneytips"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "PSYCHOLOGY OF SELLING",
+   "q": "Are you serious about your money?",
+   "a": "Then learn why you trust five star reviews",
+   "slides": [
+    [
+     "We copy what others choose.",
+     "It's called social proof."
+    ],
+    [
+     "Reviews feel like advice from peers.",
+     "Strangers suddenly feel like friends."
+    ],
+    [
+     "Volume feels like safety.",
+     "Thousands of reviews look like proof."
+    ],
+    [
+     "Not every review is honest.",
+     "Fake and incentivized reviews exist."
+    ],
+    [
+     "Read the middle, not the top.",
+     "Three star reviews often show real trade-offs."
+    ]
+   ],
+   "takeaway": "Before your next purchase, read the three-star reviews first.",
+   "series": null,
+   "caption": "The crowd isn't always right.",
+   "hashtags": [
+    "#fyp",
+    "#socialproof",
+    "#consumerpsychology",
+    "#marketing",
+    "#onlineshopping"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "MONEY RULES",
+   "q": "Are you serious about building wealth?",
+   "a": "Then learn why starting early beats starting big",
+   "slides": [
+    [
+     "Time multiplies small amounts.",
+     "Compounding needs years more than it needs size."
+    ],
+    [
+     "Doubling every 9 years is an example.",
+     "Roughly 8% a year, by the Rule of 72."
+    ],
+    [
+     "Over 36 years, that's four doublings.",
+     "One dollar becomes about 16, in that example."
+    ],
+    [
+     "Waiting costs you the final doublings.",
+     "And those are the biggest ones."
+    ],
+    [
+     "Examples are not guarantees.",
+     "Real returns vary, so keep it simple and steady."
+    ]
+   ],
+   "takeaway": "Start with any amount this month instead of waiting for a bigger one.",
+   "series": null,
+   "caption": "Start small. Start now. Part 3 of 3.",
+   "hashtags": [
+    "#fyp",
+    "#compoundinterest",
+    "#investing101",
+    "#personalfinance",
+    "#wealthbuilding"
+   ],
+   "nfa": true
+  },
+  {
+   "label": "SIDE HUSTLES",
+   "q": "Are you serious about making extra money?",
+   "a": "Then learn how to freelance your 9-to-5 skills",
+   "slides": [
+    [
+     "Your job already trained you.",
+     "Writing, spreadsheets, design, sales, admin, coding."
+    ],
+    [
+     "Small businesses need those skills.",
+     "Often they can't afford a full-time hire."
+    ],
+    [
+     "Package one clear service.",
+     "A specific result for a specific type of client."
+    ],
+    [
+     "Check your contract first.",
+     "Some employers limit outside work or similar clients."
+    ],
+    [
+     "Start with people who know you.",
+     "Your network is your first market."
+    ]
+   ],
+   "takeaway": "List three skills you use at work and one small business that needs each.",
+   "series": null,
+   "caption": "Your job is also your training. Results vary for everyone.",
+   "hashtags": [
+    "#fyp",
+    "#freelancing",
+    "#sidehustle",
+    "#careertips",
+    "#entrepreneur"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "WEALTH MINDSET",
+   "q": "Are you serious about becoming rich?",
+   "a": "Then learn looking rich vs being wealthy",
+   "slides": [
+    [
+     "Looking rich is about spending.",
+     "Being wealthy is about owning."
+    ],
+    [
+     "Payments can buy appearances.",
+     "Leases and loans can look like success."
+    ],
+    [
+     "Wealth gives you options.",
+     "The freedom to say no, wait or walk away."
+    ],
+    [
+     "You can look rich and be fragile.",
+     "High spending with no savings is a risky mix."
+    ],
+    [
+     "Choose freedom over applause.",
+     "Build first. Show later, if ever."
+    ]
+   ],
+   "takeaway": "Before your next big purchase, ask: does this build wealth or just display it?",
+   "series": null,
+   "caption": "Build it before you show it.",
+   "hashtags": [
+    "#fyp",
+    "#wealthmindset",
+    "#richmindset",
+    "#financialfreedom",
+    "#moneytips"
+   ],
+   "nfa": false
   }
  ]
 }
