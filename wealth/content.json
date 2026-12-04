@@ -1,0 +1,348 @@
+{
+ "brand": "@yourhandle",
+ "cta": "Follow to be rich 📈",
+ "carousels": [
+  {
+   "label": "WEALTH MINDSET",
+   "q": "Are you serious about becoming rich?",
+   "a": "Then learn the question the wealthy ask",
+   "slides": [
+    [
+     "Most people ask: “Can I afford it?”",
+     "That only checks if the money is there today."
+    ],
+    [
+     "The wealthy ask: “What will it cost me over time?”",
+     "Price is paid once. Cost includes upkeep, interest, and time."
+    ],
+    [
+     "Then: “Will this make me money, or take it?”",
+     "Every purchase is either a tool or an expense."
+    ],
+    [
+     "A course that teaches a sellable skill is a tool.",
+     "It can keep paying you back."
+    ],
+    [
+     "A car loan you can barely cover is an expense.",
+     "It keeps taking, every single month."
+    ]
+   ],
+   "takeaway": "Before your next big purchase, write down its true cost over one year.",
+   "series": null,
+   "caption": "Change the question, change the decision.",
+   "hashtags": [
+    "#fyp",
+    "#wealthmindset",
+    "#richmindset",
+    "#moneytips",
+    "#financialliteracy"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "MONEY RULES",
+   "q": "Are you serious about building wealth?",
+   "a": "Then learn why cash alone falls behind",
+   "slides": [
+    [
+     "Prices rise over time.",
+     "That's inflation. The same dollar buys a little less each year."
+    ],
+    [
+     "Cash sitting still loses buying power.",
+     "Your balance looks the same. What it buys does not."
+    ],
+    [
+     "If your interest rate is lower than inflation, you're going backwards.",
+     "Slowly, quietly, every year."
+    ],
+    [
+     "The wealthy keep cash for emergencies.",
+     "Not as their main way to grow money."
+    ],
+    [
+     "The rest goes to work.",
+     "Assets that can grow over time, held for the long term."
+    ]
+   ],
+   "takeaway": "Check your savings rate today and compare it to the current inflation rate.",
+   "series": null,
+   "caption": "Saving is step one. It isn't the whole plan.",
+   "hashtags": [
+    "#fyp",
+    "#moneytips",
+    "#inflation",
+    "#personalfinance",
+    "#wealthbuilding"
+   ],
+   "nfa": true
+  },
+  {
+   "label": "PSYCHOLOGY OF SELLING",
+   "q": "Are you serious about making money?",
+   "a": "Then learn how stores make you spend",
+   "slides": [
+    [
+     "Stores are designed, not just stocked.",
+     "Layout, lighting, and placement are planned to sell."
+    ],
+    [
+     "Everyday essentials are often deep inside.",
+     "So you walk past more products to reach them."
+    ],
+    [
+     "Eye level is prime real estate.",
+     "Brands often pay for the best shelf positions."
+    ],
+    [
+     "The ends of aisles push promotions.",
+     "“Deal” placement makes items feel like a bargain."
+    ],
+    [
+     "Checkout is full of small temptations.",
+     "Cheap, easy add-ons while you wait."
+    ]
+   ],
+   "takeaway": "Shop with a list and a number. Leave when you hit both.",
+   "series": "Part 2 tomorrow",
+   "caption": "Once you see it, you can't unsee it. Part 1 of 3.",
+   "hashtags": [
+    "#fyp",
+    "#marketing",
+    "#psychology",
+    "#businesstips",
+    "#consumerpsychology"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "SIDE HUSTLES",
+   "q": "Are you serious about making extra money?",
+   "a": "Then learn to sell skills you already have",
+   "slides": [
+    [
+     "Good with words?",
+     "Small businesses need captions, emails, and website copy."
+    ],
+    [
+     "Good at design?",
+     "Menus, flyers, and social graphics for local shops."
+    ],
+    [
+     "Organized?",
+     "Virtual assistant work: inboxes, calendars, research."
+    ],
+    [
+     "Good at a subject?",
+     "Tutoring students, online or in person."
+    ],
+    [
+     "Good with video?",
+     "Editing short-form content for creators."
+    ]
+   ],
+   "takeaway": "List 3 things people already ask you for help with. That's your starting menu.",
+   "series": null,
+   "caption": "Start with what you know. Results take time and vary for everyone.",
+   "hashtags": [
+    "#fyp",
+    "#sidehustle",
+    "#makemoneyonline",
+    "#entrepreneur",
+    "#freelancing"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "CASE STUDY",
+   "q": "Are you serious about business?",
+   "a": "Then learn how IKEA made you do the work",
+   "slides": [
+    [
+     "IKEA sells furniture in flat boxes.",
+     "You carry it home. You build it yourself."
+    ],
+    [
+     "Flat boxes are cheaper to ship and store.",
+     "That saving helps keep prices low."
+    ],
+    [
+     "You supply the labor for free.",
+     "And most people don't mind."
+    ],
+    [
+     "Researchers named it “the IKEA effect.”",
+     "We value things more when we helped build them."
+    ],
+    [
+     "The lesson for any business:",
+     "Let customers take part. Choose, customize, create."
+    ]
+   ],
+   "takeaway": "Find one way your customers can personalize what you sell.",
+   "series": null,
+   "caption": "The smartest business models make the customer part of the product.",
+   "hashtags": [
+    "#fyp",
+    "#businesscasestudy",
+    "#marketing",
+    "#entrepreneur",
+    "#ikea"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "PSYCHOLOGY OF SELLING",
+   "q": "Are you serious about your money?",
+   "a": "Then learn why prices end in .99",
+   "slides": [
+    [
+     "$19.99 feels closer to $19 than $20.",
+     "Even though the gap is one cent."
+    ],
+    [
+     "We read prices left to right.",
+     "The first digit sticks the hardest."
+    ],
+    [
+     "Researchers call this the left-digit effect.",
+     "Small change, big impression."
+    ],
+    [
+     ".99 signals “value” and “deal.”",
+     "That's why discount stores love it."
+    ],
+    [
+     "Luxury brands often use round numbers.",
+     "$200, not $199.99. It signals quality."
+    ]
+   ],
+   "takeaway": "Round every price up in your head before you decide.",
+   "series": "Part 3 tomorrow",
+   "caption": "One cent, a completely different feeling. Part 2 of 3.",
+   "hashtags": [
+    "#fyp",
+    "#pricing",
+    "#marketingpsychology",
+    "#businesstips",
+    "#moneytips"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "WEALTH MINDSET",
+   "q": "Are you serious about becoming rich?",
+   "a": "Then learn why time is the real currency",
+   "slides": [
+    [
+     "You can always earn more money.",
+     "You can never earn more time."
+    ],
+    [
+     "Many successful people pay to save hours.",
+     "On tasks that don't need them."
+    ],
+    [
+     "Then they spend those hours on higher-value work.",
+     "Learning, building, selling."
+    ],
+    [
+     "Know what your hour is worth.",
+     "If a task costs less than your hour, consider handing it off."
+    ],
+    [
+     "Early on, it can flip.",
+     "When money is tight, spending time to save money makes sense."
+    ]
+   ],
+   "takeaway": "Write down your hourly rate. Pick one task to automate this week.",
+   "series": null,
+   "caption": "Money is renewable. Time isn't.",
+   "hashtags": [
+    "#fyp",
+    "#wealthmindset",
+    "#productivity",
+    "#entrepreneurmindset",
+    "#richmindset"
+   ],
+   "nfa": false
+  },
+  {
+   "label": "MONEY RULES",
+   "q": "Are you serious about building wealth?",
+   "a": "Then learn to pay yourself first",
+   "slides": [
+    [
+     "Most people save whatever is left.",
+     "At the end of the month."
+    ],
+    [
+     "There's rarely anything left.",
+     "Spending expands to fill what you have."
+    ],
+    [
+     "Paying yourself first flips the order.",
+     "Savings come out the day you get paid."
+    ],
+    [
+     "Automate it.",
+     "A transfer you never see is a transfer you never skip."
+    ],
+    [
+     "Start with any amount.",
+     "Raise it a little every time your income goes up."
+    ]
+   ],
+   "takeaway": "Set up one automatic transfer on payday, starting this week.",
+   "series": null,
+   "caption": "The order you handle money matters more than the amount.",
+   "hashtags": [
+    "#fyp",
+    "#payyourselffirst",
+    "#savingmoney",
+    "#personalfinance",
+    "#moneytips"
+   ],
+   "nfa": true
+  },
+  {
+   "label": "PSYCHOLOGY OF SELLING",
+   "q": "Are you serious about your money?",
+   "a": "Then learn why “limited time” works on you",
+   "slides": [
+    [
+     "Scarcity makes things feel valuable.",
+     "Rare feels important."
+    ],
+    [
+     "Deadlines cut your thinking time.",
+     "Less time to think means faster yeses."
+    ],
+    [
+     "“Only 3 left” triggers fear of missing out.",
+     "Losing feels worse than gaining feels good."
+    ],
+    [
+     "Countdown timers add pressure.",
+     "A ticking clock is a sales tool."
+    ],
+    [
+     "Some scarcity is real. Some is designed.",
+     "From the outside, they look the same."
+    ]
+   ],
+   "takeaway": "Use a 24-hour rule for anything you didn't plan to buy.",
+   "series": null,
+   "caption": "Urgency is a strategy. Now you know. Part 3 of 3.",
+   "hashtags": [
+    "#fyp",
+    "#marketing",
+    "#salespsychology",
+    "#consumerpsychology",
+    "#moneytips"
+   ],
+   "nfa": false
+  }
+ ]
+}
