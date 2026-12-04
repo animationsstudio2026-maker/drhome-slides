@@ -1,0 +1,100 @@
+name: PostPilot CI
+
+on:
+  push:
+    paths: ["postpilot/**", ".github/workflows/postpilot.yml"]
+  pull_request:
+    paths: ["postpilot/**", ".github/workflows/postpilot.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postpilot-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: postpilot/backend } }
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres, POSTGRES_DB: postpilot_test }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/postpilot_test
+      TEST_MIGRATIONS_URL: postgresql+psycopg://postgres:postgres@localhost:5432/postpilot_migrations
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { python-version: "3.12", enable-cache: true }
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: uv sync --frozen --extra dev
+      - run: PGPASSWORD=postgres psql -h localhost -U postgres -c "CREATE DATABASE postpilot_migrations"
+      - run: .venv/bin/ruff check . && .venv/bin/ruff format --check .
+      - run: .venv/bin/mypy app
+      - name: Tests (SQLite)
+        run: env -u TEST_DATABASE_URL .venv/bin/pytest -q
+      - name: Tests (Postgres)
+        run: .venv/bin/pytest -q --cov=app --cov-report=term-missing:skip-covered
+      - run: .venv/bin/alembic upgrade head && .venv/bin/alembic check
+        env: { DATABASE_URL: "postgresql+psycopg://postgres:postgres@localhost:5432/postpilot_migrations" }
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: postpilot/frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: postpilot/frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { python-version: "3.12", enable-cache: true }
+      - run: uv sync --frozen --extra dev
+        working-directory: postpilot/backend
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: postpilot/frontend/package-lock.json
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: postpilot/frontend
+      - run: npx playwright test --trace off
+        working-directory: postpilot/frontend
+        env: { CI: "1" }
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+      - uses: astral-sh/setup-uv@v6
+        with: { python-version: "3.12" }
+      - name: pip-audit
+        working-directory: postpilot/backend
+        run: uv export --frozen --no-dev --no-hashes -o /tmp/req.txt && uvx pip-audit -r /tmp/req.txt
+      - name: npm audit
+        working-directory: postpilot/frontend
+        run: npm audit --omit=dev --audit-level=high

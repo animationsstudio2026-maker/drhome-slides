@@ -1,0 +1,34 @@
+"""Celery app. The DB is the source of truth; Redis only delivers work (see PLAN.md 4.2)."""
+
+from __future__ import annotations
+
+from celery import Celery
+
+from app.core.config import get_settings
+
+QUEUES = ("dispatch", "publish", "media", "ai", "analytics", "ingest", "notify", "default")
+
+
+def make_celery() -> Celery:
+    s = get_settings()
+    app = Celery("postpilot", broker=s.redis_url, backend=None, include=["app.workers.tasks"])
+    app.conf.update(
+        task_acks_late=True,
+        task_reject_on_worker_lost=True,
+        worker_prefetch_multiplier=1,
+        task_default_queue="default",
+        task_serializer="json",
+        accept_content=["json"],
+        timezone="UTC",
+        enable_utc=True,
+        broker_transport_options={"visibility_timeout": 6 * 3600},
+        broker_connection_retry_on_startup=True,
+        task_always_eager=s.app_env == "test",
+        beat_schedule={
+            "heartbeat-beat": {"task": "system.beat_heartbeat", "schedule": 30.0},
+        },
+    )
+    return app
+
+
+celery_app = make_celery()
