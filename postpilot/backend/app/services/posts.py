@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import uuid
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -122,7 +123,7 @@ def create_post(
     actor: audit.Actor,
     *,
     media_ids: list[uuid.UUID | str],
-    variants: dict[str, dict[str, Any] | VariantIn] | None = None,
+    variants: Mapping[str, Mapping[str, Any] | VariantIn] | None = None,
     title_internal: str | None = None,
     tags: list[str] | None = None,
     source: str = "ui",
@@ -185,7 +186,7 @@ def create_post(
 def set_variants(
     db: Session,
     post: Post,
-    variants: dict[str, dict[str, Any] | VariantIn],
+    variants: Mapping[str, Mapping[str, Any] | VariantIn],
     actor: audit.Actor,
     *,
     record: bool = True,
@@ -196,7 +197,7 @@ def set_variants(
     for platform, raw in variants.items():
         if platform not in PLATFORMS:
             raise Problem(422, "unknown_platform", f"Unknown platform '{platform}'")
-        v = raw if isinstance(raw, VariantIn) else VariantIn.from_dict(raw)
+        v = raw if isinstance(raw, VariantIn) else VariantIn.from_dict(dict(raw))
         warnings += [f"{platform}: {w}" for w in validate_variant(platform, v)]
         row = existing.get((platform, v.social_account_id))
         if row is None:

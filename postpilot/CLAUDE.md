@@ -31,7 +31,7 @@ backend/app/
   api/         deps.py (auth, CSRF, workspace, require(perm)), schemas.py, routes/
   platforms/   base.py (adapter Protocol + typed errors), mock.py, registry.py, <platform>.py
   workers/     celery_app.py, tasks/
-  mcp/         MCP server for agents (task-shaped tools)
+  agent/       ops.py (task-shaped operations) + mcp_server.py (MCP at /mcp)
   cli.py       `postpilot` Typer CLI (`--json` everywhere)
 backend/alembic/versions/   migrations (autogenerate, then review)
 frontend/src/app/(auth)     login, 2FA setup, password reset

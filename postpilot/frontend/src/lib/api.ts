@@ -101,3 +101,105 @@ export type LoginResult = {
   csrf_token: string | null;
   two_factor_setup_required: boolean;
 };
+
+/** Multipart upload (media). Same headers as api(), minus the JSON content type. */
+export async function upload<T = unknown>(path: string, file: File): Promise<T> {
+  const headers: Record<string, string> = { Accept: "application/json" };
+  const csrf = readCookie("pp_csrf");
+  if (csrf) headers["X-CSRF-Token"] = csrf;
+  const ws = getWorkspaceId();
+  if (ws) headers["X-Workspace-Id"] = ws;
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch(`/api/v1${path}`, {
+    method: "POST",
+    headers,
+    credentials: "same-origin",
+    body: form,
+  });
+  const text = await res.text();
+  const data = text ? JSON.parse(text) : undefined;
+  if (!res.ok) {
+    throw new ApiError(
+      data && typeof data === "object" && "code" in data
+        ? (data as Problem)
+        : { status: res.status, code: "http_error", detail: res.statusText },
+    );
+  }
+  return data as T;
+}
+
+export type Platform = "youtube" | "instagram" | "tiktok";
+export type Account = {
+  id: string;
+  platform: Platform;
+  handle: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  status: string;
+  status_reason: string | null;
+  mode: "dry_run" | "live" | "inbox";
+  is_demo: boolean;
+  dry_run: boolean;
+  scopes: string[];
+  timezone: string | null;
+  daily_minimum: number;
+  warn_above: number;
+  access_expires_at: string | null;
+  platform_meta: Record<string, unknown>;
+  created_at: string;
+};
+export type ConnectResult = { authorization_url: string | null; account: Account | null };
+export type Media = {
+  id: string;
+  kind: string;
+  status: string;
+  filename: string | null;
+  mime: string | null;
+  size: number | null;
+  duration_ms: number | null;
+  width: number | null;
+  height: number | null;
+  error: string | null;
+  created_at: string;
+  url: string | null;
+  duplicate_of: string | null;
+};
+export type Variant = {
+  platform: Platform;
+  title: string | null;
+  caption: string;
+  hashtags: string[];
+  first_comment: string | null;
+  options: Record<string, unknown>;
+};
+export type Publication = {
+  id: string;
+  post_id: string;
+  social_account_id: string;
+  platform: Platform;
+  scheduled_at: string;
+  state: string;
+  state_reason: string | null;
+  attempt_count: number;
+  next_attempt_at: string | null;
+  remote_url: string | null;
+  published_at: string | null;
+  last_error_code: string | null;
+  last_error_message: string | null;
+  dry_run: boolean;
+  warnings: string[];
+};
+export type Post = {
+  id: string;
+  status: string;
+  kind: string;
+  title_internal: string | null;
+  tags: string[];
+  source: string;
+  created_at: string;
+  media: Media[];
+  variants: Variant[];
+  publications: Publication[];
+  warnings: string[];
+};

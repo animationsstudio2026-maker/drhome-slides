@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.exc import OperationalError
 
 from app import __version__
+from app.agent import mcp_server
 from app.api.routes import accounts, audit, auth, health, media, posts, system, tokens, workspaces
 from app.core.config import get_settings
 from app.core.errors import install_error_handlers
@@ -50,7 +51,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             bootstrap_from_env(db)
     except OperationalError as exc:
         log.warning("bootstrap.skipped", error=str(exc.orig))
-    yield
+    mcp = getattr(app.state, "mcp", None)
+    if mcp is None:
+        yield
+        return
+    async with mcp.session_manager.run():
+        yield
 
 
 def create_app(*, limiter: RateLimiter | None = None) -> FastAPI:
@@ -109,6 +115,7 @@ def create_app(*, limiter: RateLimiter | None = None) -> FastAPI:
         posts.router,
     ):
         app.include_router(r, prefix=API_PREFIX)
+    app.state.mcp = mcp_server.mount(app)
     return app
 
 

@@ -1,0 +1,134 @@
+# Setting up PostPilot
+
+PostPilot runs in **dry-run** until you choose otherwise: every part works, nothing is posted for
+real, and published links look like `dryrun://youtube/...`. Set up in this order:
+
+1. Run it locally in dry-run (10 minutes).
+2. Connect Claude (MCP or CLI).
+3. Add real platform credentials, one platform at a time.
+4. Switch the account, then the server, to live.
+
+Secrets go **only in `.env`** (git-ignored). Never commit them.
+
+---
+
+## 1. Run it (dry-run)
+
+Requirements: Docker with Compose v2. Without Docker you need Python 3.12, `uv`, Node 22 and ffmpeg
+(see `CLAUDE.md` for the dev commands).
+
+```bash
+cd postpilot
+cp .env.example .env
+```
+
+Edit `.env` and set:
+
+| Key | How |
+|---|---|
+| `SECRET_KEY` | `python -c "import secrets;print(secrets.token_urlsafe(48))"` |
+| `TOKEN_ENCRYPTION_KEYS` | `python -c "from cryptography.fernet import Fernet;print(Fernet.generate_key().decode())"` |
+| `OWNER_EMAIL`, `OWNER_PASSWORD` | your sign-in (the first owner is created on start) |
+
+```bash
+docker compose up --build -d      # or: make up
+```
+
+Open http://localhost:3000, sign in and set up 2FA (any authenticator app). Then:
+
+- **Accounts** → *Add demo* on YouTube (demo accounts simulate posting).
+- **Compose** → upload a vertical clip, write the title, click **Post now**.
+- **Posts** shows the result with a `dryrun://` link; **Audit log** shows every step.
+
+Services: web `:3000`, API `:8000` (docs at `/docs`), Mailpit `:8025` (emails), MinIO console `:9001`.
+
+## 2. Connect Claude
+
+Create a full-access agent token (shown once): **Settings → API & agent tokens → Create token**, or
+
+```bash
+make agent-token EMAIL=you@example.com
+```
+
+**MCP (recommended).** The server is at `{PUBLIC_BASE_URL}/mcp` (Streamable HTTP, bearer token):
+
+```bash
+claude mcp add --transport http postpilot http://localhost:8000/mcp \
+  --header "Authorization: Bearer pp_xxxxxxxx_..."
+```
+
+Then ask things like "what's posting today?" or "post ~/clips/day1.mp4 to YouTube now with the
+title 'Day 1'". Tools: `status`, `list_accounts`, `add_content`, `write_captions`, `change_post`,
+`get_post` (more arrive with the scheduler).
+
+**CLI.** Inside the API container (or `backend/.venv/bin/postpilot` locally), every command takes
+`--json`:
+
+```bash
+docker compose exec api postpilot --json status
+docker compose cp clip.mp4 api:/tmp/clip.mp4
+docker compose exec api postpilot --json push /tmp/clip.mp4 --title "Day 1" --caption "..." --post-now
+docker compose exec api postpilot --json post-now <post-id>
+```
+
+## 3. YouTube Shorts
+
+You need a Google Cloud project with the YouTube Data API v3 and an OAuth client. It is free.
+
+1. **Project.** Go to https://console.cloud.google.com/, create a project (e.g. "PostPilot").
+2. **API.** *APIs & Services → Library* → enable **YouTube Data API v3**.
+3. **Consent screen.** *Google Auth Platform* (or *APIs & Services → OAuth consent screen*):
+   - User type **External**. App name, support email, developer email.
+   - Scopes: `youtube.upload`, `youtube.readonly`, and `youtube.force-ssl` if you want first
+     comments.
+   - **Audience → Publishing status: In production.** While it is in *Testing*, Google expires
+     refresh tokens after **7 days** and you would have to reconnect every week. For your own
+     channels you don't need Google's app verification. You will see an "unverified app" screen
+     when connecting; click *Advanced → Go to PostPilot*.
+4. **Client.** *Clients → Create client → Web application*. Add this **Authorized redirect URI**,
+   exactly:
+   ```
+   {PUBLIC_BASE_URL}/api/v1/oauth/youtube/callback
+   ```
+   Locally that is `http://localhost:8000/api/v1/oauth/youtube/callback`. On a server it is
+   `https://your-domain/api/v1/oauth/youtube/callback`.
+5. **Keys.** Copy the client ID and secret into `.env`:
+   ```
+   GOOGLE_CLIENT_ID=....apps.googleusercontent.com
+   GOOGLE_CLIENT_SECRET=...
+   ```
+   Restart: `docker compose up -d`.
+6. **Connect.** **Accounts → YouTube → Connect**, pick the channel's Google account and allow access.
+   The account arrives in **dry-run**.
+7. **Check it.** `make smoke-youtube` refreshes the token and reads the channel (read-only).
+   `make smoke-youtube CLIP=/tmp/test.mp4` (after `docker compose cp test.mp4 api:/tmp/`) also uploads that clip as **private**, verifies it, and
+   deletes it.
+8. **Public uploads need Google's audit.** Videos uploaded through an API project that hasn't
+   passed the *YouTube API Services audit* are locked to **private**. PostPilot detects this and
+   flags the post ("locked private"). Apply with the *YouTube API Services – Audit and Quota
+   Extension Form*. It's free and usually takes a few weeks. Until then, posts land as private
+   and you can make them public in YouTube Studio. See `KNOWN_LIMITS.md`.
+
+## 4. Going live
+
+Two switches, both deliberate:
+
+1. Per account: **Accounts → Mode → Live** (demo accounts can't go live).
+2. Server: `POSTPILOT_MODE=live` in `.env`, then `docker compose up -d`.
+
+A post goes out for real only when **both** are live. The **kill switch** (Settings) halts every
+publish immediately. Queued posts wait and nothing is lost.
+
+## Instagram and TikTok
+
+Coming in the next stages; their sections will be added here. Until then use demo accounts.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `redirect_uri_mismatch` from Google | The URI in step 4 must match `PUBLIC_BASE_URL` exactly (scheme, host, port). |
+| Account shows **needs_reauth** | The refresh token was revoked or expired (Testing mode expires it after 7 days). Click **Reconnect**. Its paused posts resume on their own. |
+| Post is **deferred** with `quotaExceeded` | The project's daily quota is used up; it retries after midnight Pacific. |
+| Post is **deferred** with `uploadLimitExceeded` | The channel's own 24 h upload cap; it retries in 24 h. |
+| Nothing publishes | Check **Dashboard → health**: `worker` and `beat` must be running (`make logs`). |

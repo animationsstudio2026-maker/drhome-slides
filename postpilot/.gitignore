@@ -24,6 +24,7 @@ htmlcov/
 *.sqlite3-*
 /data/
 /media/
+backend/media/
 celerybeat-schedule*
 
 # editors / os

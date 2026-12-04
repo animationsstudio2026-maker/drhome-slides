@@ -39,6 +39,28 @@ changed here.
 - **Errors are RFC 7807 problem+json** with a machine `code` and a human `hint`, so agents can act
   on them without parsing prose.
 - **`CORS_ORIGINS` accepts a comma list or JSON list** (`NoDecode`), because people write both.
+- **Demo accounts instead of failing without credentials.** "Connect" with no platform keys in
+  `.env` creates a demo account bound to the mock adapter, so the whole flow works on day one.
+  Demo accounts can never go live. In `POSTPILOT_MODE=live` a missing key is an error instead.
+- **New real accounts start in dry-run.** Going live takes two deliberate switches (account mode
+  and `POSTPILOT_MODE`); a publication is real only when both are live and the account isn't a demo.
+- **Follow-up runner for verify and first comment.** A crash after the platform accepted the post
+  used to lose the verify/comment steps. `needs_followup` marks them, and the dispatcher re-runs
+  them (max 10 tries) without touching the publish itself.
+- **YouTube resumable uploads reconcile by querying the session** (`Content-Range: bytes */N`)
+  before re-sending. A 404/410 session starts a fresh upload, and only from the `session_created`
+  checkpoint, never after an id was returned.
+- **MCP over Streamable HTTP at `/mcp`, stateless JSON.** Mounted as a Starlette route in the API
+  process behind a bearer-token ASGI wrapper (same `pp_` tokens as the REST API), so there is one
+  thing to deploy and one auth system. Tools are task-shaped (`status`, `add_content`,
+  `write_captions`, `change_post`, ...). They return compact JSON with 10-character short ids, and
+  errors come back as `{error, detail, hint}`.
+- **One operations layer (`app/agent/ops.py`) for MCP and CLI.** Both call the same functions, so
+  the agent sees identical behaviour, permissions and audit rows either way. The CLI acts as a
+  workspace member (`--as`, default: first owner) and can publish in-process (`--inline`) when no
+  worker is running.
+- **`postpilot smoke youtube` is read-only by default.** `--upload` uploads a private clip,
+  verifies it, and deletes it. It never runs against demo accounts.
 
 ## Frontend
 

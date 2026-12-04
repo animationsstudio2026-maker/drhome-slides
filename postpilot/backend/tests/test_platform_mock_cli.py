@@ -69,7 +69,6 @@ def test_mock_failure_scenarios() -> None:
 
 def test_cli_create_owner_and_agent_token(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(db_session, "get_sessionmaker", lambda: SessionLocal)
-    monkeypatch.setattr("app.cli.get_sessionmaker", lambda: SessionLocal)
     runner = CliRunner()
     r = runner.invoke(
         cli,

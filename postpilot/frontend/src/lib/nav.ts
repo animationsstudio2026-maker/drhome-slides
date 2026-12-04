@@ -3,6 +3,9 @@ import {
   ClipboardList,
   Gauge,
   type LucideIcon,
+  Link2,
+  ListVideo,
+  PenSquare,
   Settings,
 } from "lucide-react";
 
@@ -10,6 +13,9 @@ export type NavItem = { href: string; label: string; icon: LucideIcon };
 
 export const NAV: NavItem[] = [
   { href: "/", label: "Dashboard", icon: Gauge },
+  { href: "/compose", label: "Compose", icon: PenSquare },
+  { href: "/posts", label: "Posts", icon: ListVideo },
+  { href: "/accounts", label: "Accounts", icon: Link2 },
   { href: "/settings", label: "Settings", icon: Settings },
   { href: "/audit", label: "Audit log", icon: ClipboardList },
 ];
