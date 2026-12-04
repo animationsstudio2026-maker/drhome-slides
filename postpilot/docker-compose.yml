@@ -83,7 +83,7 @@ services:
 
   worker:
     <<: *backend
-    command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "default,publish,media,analytics", "--concurrency", "4", "-l", "info"]
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "dispatch,publish,media,ai,analytics,ingest,notify,default", "--concurrency", "4", "-l", "info"]
     healthcheck: { disable: true }
     depends_on:
       api: { condition: service_healthy }

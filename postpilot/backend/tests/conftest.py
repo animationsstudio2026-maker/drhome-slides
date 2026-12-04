@@ -7,6 +7,9 @@ Default: in-memory SQLite (fast). Set TEST_DATABASE_URL to run the same suite on
 from __future__ import annotations
 
 import os
+import shutil
+import subprocess
+from pathlib import Path
 
 os.environ.setdefault("APP_ENV", "test")
 os.environ.setdefault("SECRET_KEY", "test-secret-key-0123456789")
@@ -74,6 +77,56 @@ def _schema() -> Iterator[None]:
         yield
         Base.metadata.drop_all(ENGINE)
     email_mod.OUTBOX.clear()
+
+
+@pytest.fixture(autouse=True)
+def _wire(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory) -> None:
+    """Workers and services open sessions through db_session.get_sessionmaker(); point it at the
+    test engine. Media goes to a per-test folder. Mock ledger starts empty."""
+    from app.platforms.mock import MockAdapter
+
+    monkeypatch.setattr(db_session, "get_sessionmaker", lambda: SessionLocal)
+    monkeypatch.setenv("MEDIA_ROOT", str(tmp_path_factory.mktemp("media")))
+    get_settings.cache_clear()
+    MockAdapter.reset()
+
+
+@pytest.fixture(scope="session")
+def sample_video(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A 1-second 360x640 H.264 clip made with ffmpeg (bytes-only stand-in if ffmpeg is missing)."""
+    out = tmp_path_factory.mktemp("clips") / "short.mp4"
+    exe = shutil.which("ffmpeg")
+    if exe:
+        subprocess.run(  # noqa: S603
+            [
+                exe,
+                "-y",
+                "-loglevel",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                "testsrc=size=360x640:rate=30",
+                "-f",
+                "lavfi",
+                "-i",
+                "sine=frequency=440:sample_rate=48000",
+                "-t",
+                "1",
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+                "-c:a",
+                "aac",
+                "-shortest",
+                str(out),
+            ],
+            check=True,
+        )
+    else:
+        out.write_bytes(b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 2048)
+    return out
 
 
 @pytest.fixture

@@ -8,14 +8,29 @@ from app.platforms.base import Platform, PlatformAdapter
 from app.platforms.mock import MockAdapter
 
 _REAL: dict[Platform, Callable[[], PlatformAdapter]] = {}
+_loaded = False
 
 
 def register(platform: Platform, factory: Callable[[], PlatformAdapter]) -> None:
     _REAL[platform] = factory
 
 
+def load_builtin() -> None:
+    """Register the adapters that ship with PostPilot (idempotent)."""
+    global _loaded
+    if _loaded:
+        return
+    from app.platforms.youtube import YouTubeAdapter
+
+    register(Platform.YOUTUBE, YouTubeAdapter)
+    _loaded = True
+
+
 def get_adapter(platform: Platform | str, *, dry_run: bool) -> PlatformAdapter:
     p = Platform(platform)
-    if dry_run or p not in _REAL:
+    if dry_run:
+        return MockAdapter(p)
+    load_builtin()
+    if p not in _REAL:
         return MockAdapter(p)
     return _REAL[p]()

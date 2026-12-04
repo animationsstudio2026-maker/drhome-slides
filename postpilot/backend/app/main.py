@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.exc import OperationalError
 
 from app import __version__
-from app.api.routes import audit, auth, health, system, tokens, workspaces
+from app.api.routes import accounts, audit, auth, health, media, posts, system, tokens, workspaces
 from app.core.config import get_settings
 from app.core.errors import install_error_handlers
 from app.core.ids import uuid7
@@ -98,7 +98,16 @@ def create_app(*, limiter: RateLimiter | None = None) -> FastAPI:
 
     install_error_handlers(app)
     app.include_router(health.router)
-    for r in (auth.router, workspaces.router, tokens.router, audit.router, system.router):
+    for r in (
+        auth.router,
+        workspaces.router,
+        tokens.router,
+        audit.router,
+        system.router,
+        accounts.router,
+        media.router,
+        posts.router,
+    ):
         app.include_router(r, prefix=API_PREFIX)
     return app
 

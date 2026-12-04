@@ -54,6 +54,18 @@ class Settings(BaseSettings):
     smtp_from: str = "PostPilot <postpilot@localhost>"
     smtp_starttls: bool = True
 
+    # --- publishing engine ---
+    publish_max_attempts: int = 8  # transient failures before a publication is marked failed
+    publish_lease_seconds: int = 15 * 60
+    dispatcher_interval_s: float = 30.0
+    missed_slot_grace_minutes: int = 60
+
+    # --- media ---
+    media_root: str = "./media"  # local storage (dev, and scratch space for workers)
+    # Server folders the CLI/MCP may import from by path (comma list). Empty = path import off.
+    import_roots: Annotated[list[str], NoDecode] = Field(default_factory=list)
+    max_upload_mb: int = 4096
+
     # --- object storage (S3 / R2 / MinIO) ---
     s3_endpoint_url: str | None = None
     s3_public_endpoint_url: str | None = None
@@ -65,6 +77,7 @@ class Settings(BaseSettings):
     # --- platforms ---
     google_client_id: str | None = None
     google_client_secret: str | None = None
+    youtube_chunk_size_mb: int = 8  # resumable upload chunk (multiple of 256 KiB)
     instagram_app_id: str | None = None
     instagram_app_secret: str | None = None
     tiktok_client_key: str | None = None
@@ -77,7 +90,7 @@ class Settings(BaseSettings):
     # --- monitoring ---
     sentry_dsn: str | None = None
 
-    @field_validator("cors_origins", mode="before")
+    @field_validator("cors_origins", "import_roots", mode="before")
     @classmethod
     def _split_origins(cls, v: object) -> object:
         if isinstance(v, str):
@@ -86,6 +99,18 @@ class Settings(BaseSettings):
                 return json.loads(v)
             return [o.strip() for o in v.split(",") if o.strip()]
         return v
+
+    @property
+    def oauth_redirect_base(self) -> str:
+        return f"{self.public_base_url.rstrip('/')}/api/v1/oauth"
+
+    def platform_configured(self, platform: str) -> bool:
+        pairs = {
+            "youtube": (self.google_client_id, self.google_client_secret),
+            "instagram": (self.instagram_app_id, self.instagram_app_secret),
+            "tiktok": (self.tiktok_client_key, self.tiktok_client_secret),
+        }
+        return all(pairs.get(platform, (None, None)))
 
     @property
     def is_sqlite(self) -> bool:

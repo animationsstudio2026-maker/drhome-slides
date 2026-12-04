@@ -39,6 +39,10 @@ _ERRORS: dict[str, type[Exception]] = {
 }
 
 
+class SimulatedCrash(BaseException):
+    """Raised by the mock to imitate a worker dying (not caught by the engine's error handling)."""
+
+
 class MockAdapter:
     ledger: ClassVar[Counter[str]] = Counter()  # idempotency_key -> remote publish count
     _attempts: ClassVar[Counter[str]] = Counter()
@@ -61,7 +65,9 @@ class MockAdapter:
             cls._attempts.clear()
 
     # --- auth (dry-run accounts never do real OAuth) --------------------------------------------
-    def authorization_url(self, state: str, code_challenge: str, redirect_uri: str) -> str:
+    def authorization_url(
+        self, state: str, code_challenge: str, redirect_uri: str, scopes: list[str] | None = None
+    ) -> str:
         return f"{redirect_uri}?code=mock-code&state={state}"
 
     def exchange_code(self, code: str, code_verifier: str, redirect_uri: str) -> TokenSet:
@@ -104,18 +110,37 @@ class MockAdapter:
         return Preflight(ok=True, info={"mock": True})
 
     def publish(self, ctx: PublishContext, save: Checkpointer) -> PublishResult:
+        rid = f"dry-{self.platform.value}-{ctx.idempotency_key[:12]}"
         if ctx.checkpoint.get("remote_id"):  # already published in an earlier attempt
             rid = str(ctx.checkpoint["remote_id"])
             return PublishResult(remote_id=rid, url=self._url(rid))
+        if ctx.checkpoint.get("phase") == "publish_requested":
+            # Reconcile before repeating: ask the "platform" whether the publish went through.
+            with self._lock:
+                done = self.ledger[ctx.idempotency_key] > 0
+            if done:
+                save("published", {"remote_id": rid})
+                return PublishResult(remote_id=rid, url=self._url(rid))
         self._maybe_fail(ctx, "upload")
         save("uploaded", {"upload_id": f"up-{ctx.idempotency_key[:8]}"})
         self._maybe_fail(ctx, "publish")
         save("publish_requested", {})
-        rid = f"dry-{self.platform.value}-{ctx.idempotency_key[:12]}"
         with self._lock:
             self.ledger[ctx.idempotency_key] += 1
+        self._maybe_crash(ctx, "after_remote")
         save("published", {"remote_id": rid})
         return PublishResult(remote_id=rid, url=self._url(rid))
+
+    def _maybe_crash(self, ctx: PublishContext, point: str) -> None:
+        spec: dict[str, Any] = ctx.options.get("mock") or {}
+        if spec.get("crash") != point:
+            return
+        key = f"{ctx.idempotency_key}:crash:{point}"
+        with self._lock:
+            self._attempts[key] += 1
+            n = self._attempts[key]
+        if n <= int(spec.get("times", 1)):
+            raise SimulatedCrash(point)
 
     def _url(self, rid: str) -> str:
         return f"dryrun://{self.platform.value}/{rid}"
