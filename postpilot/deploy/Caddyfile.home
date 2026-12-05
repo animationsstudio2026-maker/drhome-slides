@@ -1,0 +1,19 @@
+# Home server: Tailscale Funnel terminates HTTPS and forwards to this plain-HTTP port.
+:8080 {
+	encode zstd gzip
+
+	@api path /api/* /mcp /mcp/* /oauth2/* /.well-known/oauth-* /health /health/*
+	handle @api {
+		reverse_proxy api:8000 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+
+	request_body {
+		max_size 2GB
+	}
+}

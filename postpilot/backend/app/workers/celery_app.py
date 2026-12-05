@@ -44,6 +44,11 @@ def make_celery() -> Celery:
             "coverage": {"task": "schedule.coverage", "schedule": 3600.0},
             # Autopilot: posts that arrive without captions get AI captions.
             "autocaption": {"task": "ai.autocaption", "schedule": 120.0},
+            "media-retention": {
+                "task": "media.retention",
+                "schedule": 86400.0,
+                "options": {"queue": "media"},
+            },
             "metrics-sync": {"task": "analytics.sync", "schedule": 600.0},
             "account-snapshot": {"task": "analytics.snapshot", "schedule": 86400.0},
             "weekly-summary": {"task": "analytics.weekly", "schedule": 3600.0},

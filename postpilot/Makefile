@@ -1,4 +1,4 @@
-.PHONY: up down logs test lint e2e smoke-youtube agent-token prod-up backup restore seed-demo bench
+.PHONY: up down logs test lint e2e smoke-youtube agent-token prod-up home-up backup restore seed-demo bench
 
 up:            ## whole stack in Docker (dry-run until you switch to live)
 	docker compose up --build -d
@@ -30,6 +30,9 @@ agent-token:   ## full-access token for Claude (MCP/CLI); EMAIL=you@example.com
 
 prod-up:       ## production with HTTPS (Caddy); needs DOMAIN, MEDIA_DOMAIN, ... in .env
 	docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d --build
+
+home-up:       ## spare computer at home behind Tailscale Funnel (see deploy/home-setup.sh)
+	docker compose -f docker-compose.yml -f deploy/docker-compose.home.yml up -d --build
 
 backup:        ## database + manifest into ./backups (keep .env's keys somewhere safe too)
 	deploy/backup.sh ./backups

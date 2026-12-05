@@ -74,6 +74,7 @@ class Settings(BaseSettings):
     ffmpeg_max_output_mb: int = 8192
     ffmpeg_preset: str = "medium"  # libx264 preset; "veryfast" trades size for speed
     media_auto_fix: bool = True  # make per-platform renditions before publishing
+    media_retention_days: int = 0  # >0: delete files of finished posts after N days (small disks)
     media_loudnorm: bool = True  # two-pass loudness normalisation to -14 LUFS
     watch_interval_s: float = 60.0
     watch_settle_s: float = 30.0  # a file must be unchanged this long before import

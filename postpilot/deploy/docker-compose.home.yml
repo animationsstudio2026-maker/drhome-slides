@@ -1,0 +1,63 @@
+# PostPilot on a spare computer at home (small CPU, 4 GB RAM, small disk), reachable on the
+# internet through Tailscale Funnel (free HTTPS, no domain, no router setup):
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.home.yml up -d --build
+# deploy/home-setup.sh prepares the machine and .env; see SETUP.md -> "Run it on an old laptop".
+
+x-home-env: &home-env
+  APP_ENV: prod
+  DATABASE_URL: postgresql+psycopg://postpilot:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/postpilot
+  PUBLIC_BASE_URL: https://${PUBLIC_HOST:?set PUBLIC_HOST (your-machine.tailnet.ts.net)}
+  WEB_BASE_URL: https://${PUBLIC_HOST}
+  CORS_ORIGINS: https://${PUBLIC_HOST}
+  # Media on the local disk, served through signed /api/v1/files links (no MinIO: saves RAM).
+  STORAGE_BACKEND: local
+  # A Celeron re-encodes slowly; renditions are made hours ahead, so speed beats file size.
+  FFMPEG_PRESET: ${FFMPEG_PRESET:-veryfast}
+  # Small disk: delete files of posts finished more than 30 days ago (posts and stats stay).
+  MEDIA_RETENTION_DAYS: ${MEDIA_RETENTION_DAYS:-30}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    ports: ["127.0.0.1:8080:8080"]  # only Tailscale Funnel reaches it
+    volumes:
+      - ./deploy/Caddyfile.home:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [web, api]
+    restart: unless-stopped
+
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=40"]
+
+  redis:
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb"]
+
+  api:
+    ports: !reset []
+    environment: *home-env
+
+  worker:
+    environment: *home-env
+    # Two at a time: one long video render must not starve the 4 GB of RAM.
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "dispatch,publish,media,ai,analytics,ingest,notify,default", "--concurrency", "2", "--max-tasks-per-child", "50", "-l", "info"]
+
+  beat:
+    environment: *home-env
+
+  web:
+    ports: !reset []
+
+  minio:
+    profiles: ["s3"]
+  minio-init:
+    profiles: ["s3"]
+  mailpit:
+    profiles: ["dev"]
+
+volumes:
+  caddy_data:

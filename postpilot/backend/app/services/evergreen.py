@@ -138,6 +138,8 @@ def candidates(
                 continue
             if post.approved_at is None or compatible(post, acct) is not None:
                 continue
+            if any(m.asset.status == "purged" for m in post.media):
+                continue  # its files were deleted by media retention
             score = float(src.metrics.get(metric) or 0)
             if pid not in out or score > out[pid].score:
                 out[pid] = Candidate(post, src, gen + 1, score, pct, rule.id)

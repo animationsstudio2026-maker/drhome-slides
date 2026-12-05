@@ -34,3 +34,12 @@ def prepare_task(pub_ids: list[str] | None = None, hours: float = 6.0) -> int:
         for p in pubs:
             prepare_media(db, p)
         return len(pubs)
+
+
+@celery_app.task(name="media.retention")
+def retention_task() -> dict[str, Any]:
+    """Daily: delete files of long-finished posts when MEDIA_RETENTION_DAYS is set."""
+    from app.services import retention
+
+    with db_session.get_sessionmaker()() as db:
+        return retention.purge(db)

@@ -140,6 +140,13 @@ def create_post(
             raise Problem(404, "not_found", f"Media {mid} not found")
         if a.status == MediaStatus.FAILED:
             raise Problem(422, "media_failed", f"Media {mid} failed processing: {a.error}")
+        if a.status == "purged":
+            raise Problem(
+                410,
+                "media_purged",
+                f"Media {mid} was deleted by media retention",
+                hint="Upload the file again.",
+            )
         assets.append(a)
     kinds = {a.kind for a in assets}
     if "audio" in kinds:

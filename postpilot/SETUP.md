@@ -258,6 +258,33 @@ there (queues, slots, rules, templates, brand voice; no posts or secrets).
 Want to look around first? `make seed-demo` adds demo accounts, sample clips and a queued week
 (all dry-run).
 
+## Run it on an old laptop (free)
+
+A spare computer that stays plugged in works well, even a small one (tested target: Celeron
+N3060, 4 GB RAM, 32 GB eMMC). It gets a free public HTTPS address from **Tailscale Funnel**: no
+domain, no router changes.
+
+1. **Install Ubuntu Server 24.04** (wipes the machine). On another computer, write the ISO to a
+   USB stick with balenaEtcher or Rufus; boot the laptop from it (Lenovo: F12 or Fn+F12 at power
+   on; disable Secure Boot in the BIOS if the stick won't boot). Choose "Ubuntu Server
+   (minimized)", use the whole disk, enable "Install OpenSSH server", connect Wi-Fi or Ethernet.
+2. Log in and get PostPilot:
+   ```
+   git clone -b claude/postpilot-auto-poster-sa6bv5 https://github.com/animationsstudio2026-maker/drhome-slides.git
+   cd drhome-slides/postpilot
+   bash deploy/home-setup.sh
+   ```
+   It adds swap, keeps the laptop on with the lid closed, installs Docker and Tailscale (you log
+   in once), creates `.env` with fresh secrets, builds and starts PostPilot (20-40 minutes the
+   first time) and publishes it at `https://<machine>.<tailnet>.ts.net`.
+3. `sudo docker compose exec api postpilot create-owner`, then open the address and log in.
+
+Differences from a server: media lives on the local disk (signed links), video renders use a
+faster preset, two jobs run at a time, and **files of posts finished more than 30 days ago are
+deleted** to keep the disk free (`MEDIA_RETENTION_DAYS`; posts, links and stats stay). Backups
+cover the database; the media volume isn't backed up. Platform redirect URIs use the ts.net
+address: `https://<machine>.<tailnet>.ts.net/api/v1/oauth/<platform>/callback`.
+
 ## Backups
 
 `make backup` writes `backups/postpilot-<time>/` with the database (`pg_dump` custom format), a

@@ -195,6 +195,13 @@ changed here.
 - **Production: Caddy in front** (automatic HTTPS), API/MCP/OAuth paths routed straight to the API
   with streaming on, everything else to the web app; MinIO served on its own media domain so
   Instagram/TikTok can fetch presigned URLs.
+- **Home server profile** (`deploy/docker-compose.home.yml`): Tailscale Funnel for free HTTPS on
+  a residential connection, local storage instead of MinIO (saves RAM; signed `/api/v1/files`
+  links have no Host-dependent signature to break behind the tunnel), worker concurrency 2,
+  `veryfast` x264 preset, Postgres/Redis memory capped, and media retention on (30 days).
+- **Media retention** is off by default; when on, it deletes only files of posts whose every
+  publication finished more than N days ago, never shared media still needed, never evergreen
+  posts or any post of a workspace with evergreen fill on. Purged assets can't be reused.
 
 ## Frontend
 
