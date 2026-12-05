@@ -7,6 +7,12 @@ is **deferred** to the next allowed window rather than forced through.
 Your goal is **3 posts per day per account** on each platform. That is well inside every maximum
 below.
 
+| Platform | Maximum per account per day (platform rule) | Notes |
+|---|---|---|
+| YouTube Shorts | ~100 uploads/day **per Google Cloud project** (shared by all channels on it), plus YouTube's own per-channel cap | Public uploads need the free API audit; before that, uploads are private |
+| Instagram | ~50 posts per rolling 24 h (read live from the API) | Carousel = 1 post; needs a Business/Creator account |
+| TikTok | ~15 posts/day per creator (TikTok's cap, shared with every app) | "Only me" until TikTok audits your app; Inbox mode posts publicly with one tap |
+
 ## YouTube Shorts
 
 | Limit | Value | What PostPilot does |

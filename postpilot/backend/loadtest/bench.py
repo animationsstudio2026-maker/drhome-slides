@@ -50,13 +50,16 @@ def seed(accounts: int, per_account: int, due: int, workspaces: int) -> dict[str
             db.commit()
             return {"workspace": str(ws.id), "token": raw, "seeded": False}
         now = utcnow()
-        user = User(email="bench@example.com", password_hash="x")
+        user = User(email="bench@example.com", password_hash="!")  # noqa: S106 - no login
         db.add(user)
         db.flush()
         ws_ids = []
         for i in range(workspaces):
-            ws = Workspace(name=f"Bench {i}", slug=f"bench-{i}-{uuid.uuid4().hex[:6]}",
-                           timezone="America/Los_Angeles")
+            ws = Workspace(
+                name=f"Bench {i}",
+                slug=f"bench-{i}-{uuid.uuid4().hex[:6]}",
+                timezone="America/Los_Angeles",
+            )
             db.add(ws)
             db.flush()
             db.add(Membership(user_id=user.id, workspace_id=ws.id, role="owner"))
@@ -65,33 +68,64 @@ def seed(accounts: int, per_account: int, due: int, workspaces: int) -> dict[str
         acct_rows = []
         for a in range(accounts):
             acct_rows.append(
-                {"id": uuid7(), "workspace_id": ws_ids[a % workspaces],
-                 "platform": PLATFORMS[a % 3], "external_id": f"ext{a}", "handle": f"acct{a}",
-                 "status": "active", "mode": "dry_run", "is_demo": True, "scopes": [],
-                 "platform_meta": {}, "autopilot_settings": {}, "daily_minimum": 3,
-                 "warn_above": 5}
+                {
+                    "id": uuid7(),
+                    "workspace_id": ws_ids[a % workspaces],
+                    "platform": PLATFORMS[a % 3],
+                    "external_id": f"ext{a}",
+                    "handle": f"acct{a}",
+                    "status": "active",
+                    "mode": "dry_run",
+                    "is_demo": True,
+                    "scopes": [],
+                    "platform_meta": {},
+                    "autopilot_settings": {},
+                    "daily_minimum": 3,
+                    "warn_above": 5,
+                }
             )
         db.execute(insert(SocialAccount), acct_rows)
         made = 0
         for chunk_start in range(0, accounts, 50):
             posts: list[dict[str, Any]] = []
             pubs: list[dict[str, Any]] = []
-            for acct in acct_rows[chunk_start: chunk_start + 50]:
+            for acct in acct_rows[chunk_start : chunk_start + 50]:
                 for k in range(per_account):
                     pid = uuid7()
-                    posts.append({"id": pid, "workspace_id": acct["workspace_id"],
-                                  "status": "scheduled", "kind": "video",
-                                  "title_internal": f"post {k}", "tags": [],
-                                  "approved_at": now, "source": "api"})
+                    posts.append(
+                        {
+                            "id": pid,
+                            "workspace_id": acct["workspace_id"],
+                            "status": "scheduled",
+                            "kind": "video",
+                            "title_internal": f"post {k}",
+                            "tags": [],
+                            "approved_at": now,
+                            "source": "api",
+                        }
+                    )
                     is_due = made < due
-                    at = now - timedelta(minutes=5) if is_due else now + timedelta(hours=8 * (k + 1))
-                    pubs.append({"id": uuid7(), "workspace_id": acct["workspace_id"],
-                                 "post_id": pid, "social_account_id": acct["id"],
-                                 "platform": acct["platform"], "generation": 0,
-                                 "scheduled_at": at, "next_attempt_at": at,
-                                 "state": "scheduled", "checkpoint": {},
-                                 "idempotency_key": uuid.uuid4().hex, "dry_run": True,
-                                 "warnings": [], "metrics": {}})
+                    at = (
+                        now - timedelta(minutes=5) if is_due else now + timedelta(hours=8 * (k + 1))
+                    )
+                    pubs.append(
+                        {
+                            "id": uuid7(),
+                            "workspace_id": acct["workspace_id"],
+                            "post_id": pid,
+                            "social_account_id": acct["id"],
+                            "platform": acct["platform"],
+                            "generation": 0,
+                            "scheduled_at": at,
+                            "next_attempt_at": at,
+                            "state": "scheduled",
+                            "checkpoint": {},
+                            "idempotency_key": uuid.uuid4().hex,
+                            "dry_run": True,
+                            "warnings": [],
+                            "metrics": {},
+                        }
+                    )
                     made += 1
             db.execute(insert(Post), posts)
             db.execute(insert(Publication), pubs)
@@ -117,8 +151,11 @@ def bench_dispatcher(runs: int, due: int) -> dict[str, Any]:
         t = time.perf_counter()
         counts.append(publisher.dispatch_once(limit=due))
         times.append(time.perf_counter() - t)
-    return {"due_found": counts[-1], "tick_s_median": round(statistics.median(times), 3),
-            "tick_s_max": round(max(times), 3)}
+    return {
+        "due_found": counts[-1],
+        "tick_s_median": round(statistics.median(times), 3),
+        "tick_s_max": round(max(times), 3),
+    }
 
 
 def bench_calendar(token: str, n: int) -> dict[str, Any]:
@@ -140,8 +177,11 @@ def bench_calendar(token: str, n: int) -> dict[str, Any]:
         client.get("/api/v1/calendar", params=params, headers=h)
         lat.append((time.perf_counter() - t) * 1000)
     lat.sort()
-    return {"items_per_week": items, "p50_ms": round(lat[len(lat) // 2], 1),
-            "p95_ms": round(lat[int(len(lat) * 0.95) - 1], 1)}
+    return {
+        "items_per_week": items,
+        "p50_ms": round(lat[len(lat) // 2], 1),
+        "p95_ms": round(lat[int(len(lat) * 0.95) - 1], 1),
+    }
 
 
 def main() -> None:
@@ -153,8 +193,9 @@ def main() -> None:
     ap.add_argument("--requests", type=int, default=100)
     a = ap.parse_args()
     os.environ.setdefault("APP_ENV", "dev")
-    subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], check=True,
-                   capture_output=True)
+    subprocess.run(
+        [sys.executable, "-m", "alembic", "upgrade", "head"], check=True, capture_output=True
+    )
     t = time.perf_counter()
     s = seed(a.accounts, a.per_account, a.due, a.workspaces)
     seed_s = round(time.perf_counter() - t, 1)

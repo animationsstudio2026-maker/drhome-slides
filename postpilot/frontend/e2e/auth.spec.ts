@@ -155,4 +155,14 @@ test("owner signs in with 2FA, creates an agent token, connects a demo account a
   await expect(row).toBeVisible();
   await row.getByRole("button", { name: "Approve" }).click();
   await expect(row).toHaveCount(0);
+
+  // Stage 9: Buffer CSV preview (nothing is created until Import).
+  await page.getByRole("link", { name: "Settings" }).click();
+  await page.getByLabel("CSV", { exact: true }).setInputFiles({
+    name: "buffer.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("Text,Media URL,Profile\nHello,https://cdn.example.com/a.mp4,TikTok\nNope,,Twitter\n"),
+  });
+  await page.getByRole("button", { name: "Preview" }).click();
+  await expect(page.getByTestId("buffer-report")).toContainText("1 of 2 posts can be imported");
 });

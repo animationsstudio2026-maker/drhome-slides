@@ -225,6 +225,53 @@ claude.ai registers itself and opens PostPilot's consent page; sign in as an own
 works without OAuth. Copy `skills/postpilot/SKILL.md` into `~/.claude/skills/postpilot/` so
 Claude knows the workflows.
 
+## Move from Buffer
+
+**Settings → Move from Buffer**: upload Buffer's CSV export (or any sheet with Text, Media URL,
+Scheduled At and Profile columns), or paste a Buffer access token. **Preview** shows what can
+come over; **Import** downloads the media, keeps future Buffer times, and puts the rest into your
+queue. Profiles for other networks (X, LinkedIn, ...) are listed as skipped. CLI:
+`postpilot import-buffer --csv export.csv` (preview) then `--go`.
+
+To clone a setup into another workspace or server: **Settings → Export settings**, then **Import**
+there (queues, slots, rules, templates, brand voice; no posts or secrets).
+
+## Production (HTTPS on your own server)
+
+1. A Linux server with Docker, ports 80/443 open, and two DNS names pointing at it, e.g.
+   `pp.example.com` (app) and `media.example.com` (public media for Instagram/TikTok).
+2. `.env` (start from `.env.example`):
+   ```
+   DOMAIN=pp.example.com
+   MEDIA_DOMAIN=media.example.com
+   POSTGRES_PASSWORD=<long random>
+   S3_ACCESS_KEY_ID=<random>  S3_SECRET_ACCESS_KEY=<long random>
+   SECRET_KEY=...  TOKEN_ENCRYPTION_KEYS=...   # postpilot gen-key
+   SMTP_HOST=...  SMTP_USER=...  SMTP_PASSWORD=...  SMTP_FROM=...
+   STORAGE_BACKEND=s3
+   ```
+3. `make prod-up` (= `docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d`).
+   Caddy gets certificates automatically. Then create the owner:
+   `docker compose exec api postpilot create-owner` (it asks for email and password).
+4. Platform redirect URIs become `https://pp.example.com/api/v1/oauth/<platform>/callback`.
+
+Want to look around first? `make seed-demo` adds demo accounts, sample clips and a queued week
+(all dry-run).
+
+## Backups
+
+`make backup` writes `backups/postpilot-<time>/` with the database (`pg_dump` custom format), a
+checksum manifest and, with local storage, the media. Run it daily (cron:
+`0 3 * * * cd /srv/postpilot && make backup`) and copy `backups/` off the server. With S3/R2/MinIO,
+turn on bucket versioning or replication for the media.
+
+**Keep `.env` safe separately**: without `TOKEN_ENCRYPTION_KEYS` the platform tokens in a backup
+can't be decrypted (you would reconnect the accounts).
+
+Restore: `make restore DIR=backups/postpilot-<time>`. It checks the checksums, stops the
+writers, replaces the database and starts them again. The round trip is tested in CI
+(`tests/test_backup.py`).
+
 ## Troubleshooting
 
 | Symptom | Fix |

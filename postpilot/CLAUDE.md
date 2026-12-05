@@ -2,6 +2,8 @@
 
 Self-hosted auto poster for YouTube Shorts, Instagram Reels/carousels and TikTok.
 Official APIs only. The full design is in `PLAN.md`; decisions and defaults are in `DECISIONS.md`.
+Users read `USER_GUIDE.md` (daily use), `SETUP.md` (install, keys, production, backups) and
+`KNOWN_LIMITS.md` (platform maximums).
 
 ## Hard rules
 - Never commit secrets. Secrets live only in `.env` (git-ignored). Never edit `.env`; change
@@ -37,6 +39,9 @@ backend/app/
   services/    ... analytics, evergreen, ai (Claude captions), notify, library, oauth_provider
   cli.py       `postpilot` Typer CLI (`--json` everywhere)
 backend/alembic/versions/   migrations (autogenerate, then review)
+backend/loadtest/           bench.py (1,000 accounts x 100 items) + locustfile.py; report in LOAD_TEST.md
+deploy/                     prod compose + Caddyfile (HTTPS), backup.sh / restore.sh (tested round trip)
+skills/postpilot/SKILL.md   how a Claude session operates PostPilot
 frontend/src/app/(auth)     login, 2FA setup, password reset
 frontend/src/app/(app)      authenticated pages (AppShell guard)
 frontend/e2e/               Playwright specs (start API on SQLite + next dev)

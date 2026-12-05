@@ -182,6 +182,19 @@ changed here.
 - **Approvals:** `approval_required` makes new posts wait; reject sends a post back with a reason
   and cancels anything scheduled for it. A permission-matrix test checks every guarded route for
   every role.
+- **Calendar reads columns, not ORM rows** (found by the load test): full rows decoded JSON and
+  decrypted account tokens per item, and labels lazy-loaded variants (N+1). Coverage counts all
+  accounts with one query. A test pins the calendar's query count.
+- **Backups are pg_dump custom format + a sha256 manifest**; restore refuses a damaged backup.
+  `.env` is deliberately not in the backup (it holds the encryption keys).
+- **Buffer migration reads Buffer's REST API or any CSV** with loose header matching; posts for
+  other networks are skipped with a reason, never posted "everywhere". Future Buffer times are
+  kept; the rest goes to the backlog for queue slots.
+- **Settings export/import merges by name** and never deletes; account-specific ids and webhook
+  URLs are left out so a file is safe to share.
+- **Production: Caddy in front** (automatic HTTPS), API/MCP/OAuth paths routed straight to the API
+  with streaming on, everything else to the web app; MinIO served on its own media domain so
+  Instagram/TikTok can fetch presigned URLs.
 
 ## Frontend
 

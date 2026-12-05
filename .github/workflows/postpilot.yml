@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
         with: { python-version: "3.12", enable-cache: true }
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg postgresql-client
       - run: uv sync --frozen --extra dev
       - run: PGPASSWORD=postgres psql -h localhost -U postgres -c "CREATE DATABASE postpilot_migrations"
       - run: .venv/bin/ruff check . && .venv/bin/ruff format --check .
@@ -46,6 +46,28 @@ jobs:
         run: .venv/bin/pytest -q --cov=app --cov-report=term-missing:skip-covered
       - run: .venv/bin/alembic upgrade head && .venv/bin/alembic check
         env: { DATABASE_URL: "postgresql+psycopg://postgres:postgres@localhost:5432/postpilot_migrations" }
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { python-version: "3.12" }
+      - name: bandit (medium+)
+        run: uvx bandit -q -r postpilot/backend/app -ll
+      - name: pip-audit
+        working-directory: postpilot/backend
+        run: |
+          uv export --frozen --no-hashes --format requirements-txt | grep -v '^-e\|^\.' > /tmp/req.txt
+          uvx --python 3.12 pip-audit -r /tmp/req.txt --no-deps --disable-pip
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: npm audit (runtime deps)
+        working-directory: postpilot/frontend
+        run: npm audit --omit=dev --audit-level=high
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
 
   frontend:
     runs-on: ubuntu-latest

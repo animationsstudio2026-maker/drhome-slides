@@ -319,3 +319,39 @@ def reject(
 ) -> dict[str, Any]:
     post = posts.reject(db, posts.get_post(db, ctx.workspace.id, post_id), ctx.actor, body.reason)
     return {"id": str(post.id), "status": post.status, "rejected_reason": post.rejected_reason}
+
+
+# --- migration from Buffer -----------------------------------------------------------------------
+class BufferImportIn(BaseModel):
+    source: Literal["api", "csv"]
+    token: str | None = Field(None, max_length=500, description="Buffer access token (not stored)")
+    csv: str | None = Field(None, max_length=5_000_000)
+    platforms: list[PlatformT] | None = Field(None, description="CSV rows without a platform")
+    preview: bool = True
+
+
+@router.post("/import/buffer")
+def import_buffer(
+    body: BufferImportIn,
+    ctx: WorkspaceContext = Depends(require(Perm.CONTENT_WRITE, Perm.SCHEDULE_WRITE)),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Bring queued posts over from Buffer (its API or a CSV). Preview first, then import."""
+    from app.core.errors import Problem
+    from app.services import buffer_import as bi
+
+    skipped: list[str] = []
+    if body.source == "api":
+        if not body.token:
+            raise Problem(422, "token_required", "Give your Buffer access token")
+        items, skipped = bi.fetch_buffer(body.token)
+    else:
+        if not body.csv:
+            raise Problem(422, "csv_required", "Paste or upload the CSV")
+        items = bi.parse_csv(
+            body.csv, ctx.workspace.timezone, list(body.platforms) if body.platforms else None
+        )
+    rep = bi.apply(db, ctx.workspace, items, ctx.actor, preview=body.preview, user_id=ctx.user.id)
+    rep["unsupported_profiles"] = skipped
+    rep["found"] = len(items)
+    return rep

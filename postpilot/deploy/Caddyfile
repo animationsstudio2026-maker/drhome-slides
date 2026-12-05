@@ -1,0 +1,31 @@
+# PostPilot behind Caddy: automatic HTTPS (Let's Encrypt) for the app and the media host.
+# DOMAIN and MEDIA_DOMAIN come from .env (see docker-compose.prod.yml).
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# API, MCP (streaming), OAuth for claude.ai and health go straight to the API.
+	@api path /api/* /mcp /mcp/* /oauth2/* /.well-known/oauth-* /health /health/*
+	handle @api {
+		reverse_proxy api:8000 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	request_body {
+		max_size 5GB
+	}
+}
+
+# Public media for Instagram/TikTok to fetch (presigned S3 URLs served by MinIO).
+{$MEDIA_DOMAIN} {
+	reverse_proxy minio:9000
+}

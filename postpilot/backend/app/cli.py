@@ -386,6 +386,140 @@ def audit_cmd(
         emit(ops.audit_log(oc, action, None, limit))
 
 
+@app.command("import-buffer")
+def import_buffer_cmd(
+    csv_file: Path | None = typer.Option(None, "--csv", help="CSV export to import"),
+    platform: list[str] = typer.Option(None, "--platform", help="for CSV rows without one"),
+    go: bool = typer.Option(False, "--go", help="import for real (default: preview only)"),
+    as_email: str | None = AS,
+) -> None:
+    """Move queued posts from Buffer: --csv FILE, or its API with BUFFER_ACCESS_TOKEN set."""
+    import os
+
+    from app.services import buffer_import as bi
+
+    with op_ctx(as_email) as oc:
+        skipped: list[str] = []
+        if csv_file is not None:
+            items = bi.parse_csv(csv_file.read_text(), oc.workspace.timezone, platform or None)
+        else:
+            token = os.environ.get("BUFFER_ACCESS_TOKEN")
+            if not token:
+                fail("token_required", "Set BUFFER_ACCESS_TOKEN or pass --csv")
+            items, skipped = bi.fetch_buffer(token)
+        rep = bi.apply(oc.db, oc.workspace, items, oc.actor, preview=not go)
+        emit({**rep, "found": len(items), "unsupported_profiles": skipped})
+
+
+@app.command("seed-demo")
+def seed_demo_cmd(
+    posts_n: int = typer.Option(12, "--posts", help="sample posts to create"),
+    as_email: str | None = AS,
+) -> None:
+    """Try PostPilot without real accounts: demo accounts for every platform, generated sample
+    clips, a filled queue for the week, a few dry-run posts already out with simulated metrics."""
+    import tempfile
+
+    from app.media import ffmpeg
+    from app.services import accounts as acc
+    from app.services import analytics as an
+    from app.services import media as media_svc
+    from app.services import posts as posts_svc
+    from app.services import publisher as pub_svc
+    from app.services import scheduling as sch
+
+    if not ffmpeg.available():
+        fail("ffmpeg_missing", "seed-demo makes sample clips with ffmpeg; install it first")
+    with op_ctx(as_email) as oc:
+        db, ws, actor = oc.db, oc.workspace, oc.actor
+        have = {a.platform for a in sch.active_accounts(db, ws)}
+        demo = [
+            acc.create_demo_account(db, ws, p, actor)
+            for p in ("youtube", "instagram", "tiktok")
+            if p not in have
+        ]
+        colors = ["0x1f6feb", "0x8250df", "0xbf3989", "0x1a7f37", "0x9a6700", "0xcf222e"]
+        created = []
+        with tempfile.TemporaryDirectory(prefix="pp-demo-") as tmp:
+            for i in range(posts_n):
+                clip = Path(tmp) / f"demo-{i + 1}.mp4"
+                ffmpeg.run(
+                    [
+                        "-f",
+                        "lavfi",
+                        "-i",
+                        f"color=c={colors[i % len(colors)]}:s=1080x1920:d=6:r=30",
+                        "-f",
+                        "lavfi",
+                        "-i",
+                        "sine=frequency=440:duration=6",
+                        "-shortest",
+                        "-c:v",
+                        "libx264",
+                        "-preset",
+                        "veryfast",
+                        "-pix_fmt",
+                        "yuv420p",
+                        "-c:a",
+                        "aac",
+                        str(clip),
+                    ],
+                    timeout=120,
+                )
+                with clip.open("rb") as f:
+                    asset = media_svc.ingest_stream(db, ws.id, f, clip.name, "video/mp4", actor)
+                title = f"Demo tip #{i + 1}: save before you spend"
+                post, _ = posts_svc.create_post(
+                    db,
+                    ws,
+                    actor,
+                    media_ids=[asset.id],
+                    title_internal=title,
+                    source="cli",
+                    variants={
+                        "youtube": {
+                            "title": title,
+                            "caption": "A sample post.",
+                            "hashtags": ["shorts", "money"],
+                        },
+                        "instagram": {
+                            "caption": f"{title}. Save this!",
+                            "hashtags": ["money", "budgeting"],
+                        },
+                        "tiktok": {"caption": title, "hashtags": ["fyp", "money"]},
+                    },
+                )
+                created.append(post)
+        out_now = created[:3]
+        for post in out_now:  # a few go out now (dry-run) so analytics has something
+            pub_svc.post_now(db, ws, post, [a.id for a in sch.active_accounts(db, ws)], actor)
+        plan = sch.plan_queue(db, ws, created[3:], sch.ensure_default_queue(db, ws))
+        sch.commit(db, ws, plan, actor)
+        db.commit()
+        an.backfill_schedule(db)
+        from sqlalchemy import update as sa_update
+
+        from app.core.timeutil import utcnow
+        from app.db.models import Publication, PubState
+
+        db.execute(
+            sa_update(Publication)
+            .where(Publication.state == PubState.PUBLISHED)
+            .values(metrics_next_at=utcnow())
+        )
+        db.commit()
+        an.sync_due(db)
+        emit(
+            {
+                "demo_accounts": [a.platform for a in demo],
+                "posts": len(created),
+                "published_now": len(out_now),
+                "queued": len(plan.assignments),
+            },
+            f"Demo ready: {len(created)} posts, {len(plan.assignments)} queued slots.",
+        )
+
+
 @app.command("analytics")
 def analytics_cmd(
     days: int = typer.Option(28, "--days"),

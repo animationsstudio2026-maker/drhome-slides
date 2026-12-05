@@ -12,6 +12,7 @@ import { api, ApiError, upload, type Media, type MediaSettings } from "@/lib/api
 import { useWorkspace } from "@/lib/hooks";
 import { formatDateTime } from "@/lib/utils";
 import { BrandVoiceCard, LibraryCard, NotificationsCard } from "./automation-cards";
+import { BufferImportCard, SettingsTransferCard } from "./migration-cards";
 
 type Member = { user_id: string; email: string; display_name: string | null; role: string; totp_enabled: boolean };
 type Token = {
@@ -319,6 +320,8 @@ export default function SettingsPage() {
       <BrandVoiceCard />
       <LibraryCard />
       <NotificationsCard />
+      <BufferImportCard />
+      <SettingsTransferCard />
       <TokensCard />
       <MembersCard />
       <SessionsCard />

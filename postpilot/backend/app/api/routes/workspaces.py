@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
 from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy import select
@@ -276,3 +277,35 @@ def remove_member(
     )
     db.commit()
     return Response(status_code=204)
+
+
+@router.get("/{ws_id}/settings-export")
+def settings_export(
+    ws_id: uuid.UUID,
+    ctx: WorkspaceContext = Depends(require(Perm.SETTINGS_MANAGE)),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """The workspace's setup as JSON (no posts, media, tokens or webhook URLs)."""
+    from app.services import settings_io
+
+    _same(ctx, ws_id)
+    return settings_io.export(db, ctx.workspace)
+
+
+@router.post("/{ws_id}/settings-import")
+def settings_import(
+    ws_id: uuid.UUID,
+    body: dict[str, Any],
+    ctx: WorkspaceContext = Depends(require(Perm.SETTINGS_MANAGE)),
+    db: Session = Depends(get_db),
+) -> dict[str, int]:
+    """Merge an export into this workspace (by name; nothing is deleted)."""
+    from app.services import settings_io
+
+    _same(ctx, ws_id)
+    return settings_io.import_(db, ctx.workspace, body, ctx.actor)
+
+
+def _same(ctx: WorkspaceContext, ws_id: uuid.UUID) -> None:
+    if ctx.workspace.id != ws_id:
+        raise Problem(403, "wrong_workspace", "Open that workspace first (X-Workspace-Id)")

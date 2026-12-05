@@ -1,4 +1,4 @@
-.PHONY: up down logs test lint e2e smoke-youtube agent-token
+.PHONY: up down logs test lint e2e smoke-youtube agent-token prod-up backup restore seed-demo bench
 
 up:            ## whole stack in Docker (dry-run until you switch to live)
 	docker compose up --build -d
@@ -27,3 +27,20 @@ smoke-youtube:
 
 agent-token:   ## full-access token for Claude (MCP/CLI); EMAIL=you@example.com
 	docker compose exec api postpilot --json create-agent-token $(EMAIL)
+
+prod-up:       ## production with HTTPS (Caddy); needs DOMAIN, MEDIA_DOMAIN, ... in .env
+	docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d --build
+
+backup:        ## database + manifest into ./backups (keep .env's keys somewhere safe too)
+	deploy/backup.sh ./backups
+
+restore:       ## DIR=backups/postpilot-... (stops writers first)
+	docker compose stop api worker beat
+	deploy/restore.sh $(DIR)
+	docker compose start api worker beat
+
+seed-demo:     ## demo accounts + sample posts + a queued week, all dry-run
+	docker compose exec api postpilot --json seed-demo
+
+bench:         ## load benchmark against DATABASE_URL (see LOAD_TEST.md)
+	cd backend && .venv/bin/python -m loadtest.bench
