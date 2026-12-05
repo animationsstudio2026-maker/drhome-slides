@@ -31,6 +31,7 @@ class MediaAsset(IdMixin, TimestampMixin, Base):
     source: Mapped[str] = mapped_column(String(16), default="upload")
     source_ref: Mapped[str | None] = mapped_column(String(1024))
     error: Mapped[str | None] = mapped_column(String(1000))
+    thumbnail_key: Mapped[str | None] = mapped_column(String(512))
     created_by: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL")
     )

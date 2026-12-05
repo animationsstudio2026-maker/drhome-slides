@@ -279,8 +279,11 @@ def compatible(post: Post, acct: SocialAccount) -> str | None:
     """None if the post can go to this account, else why not."""
     if acct.status == AccountStatus.DISABLED:
         return "account disconnected"
-    if post.kind == "carousel" and acct.platform == "youtube":
-        return "YouTube can't post image carousels"
+    from app.services.renditions import check  # media rules (a carousel becomes a YouTube video)
+
+    blocking = [i.message for i in check(post, acct.platform) if not i.fixable]
+    if blocking:
+        return "; ".join(blocking)
     platforms = {v.platform for v in post.variants}
     if platforms and acct.platform not in platforms:
         return f"no {acct.platform} text on this post"

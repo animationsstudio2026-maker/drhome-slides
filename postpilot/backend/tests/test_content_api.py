@@ -36,7 +36,7 @@ def test_upload_probe_and_signed_file(owner_client, sample_video: Path) -> None:
     m = upload(client, h, sample_video)
     assert m["kind"] == "video" and m["status"] == "ready"
     assert (m["width"], m["height"]) == (360, 640)
-    assert 900 <= m["duration_ms"] <= 1100
+    assert 3900 <= m["duration_ms"] <= 4100
     r = client.get(m["url"])
     assert r.status_code == 200 and r.content == sample_video.read_bytes()
     assert client.get(m["url"].replace("sig=", "sig=0")).status_code == 404

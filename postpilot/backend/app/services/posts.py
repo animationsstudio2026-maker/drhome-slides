@@ -142,6 +142,13 @@ def create_post(
             raise Problem(422, "media_failed", f"Media {mid} failed processing: {a.error}")
         assets.append(a)
     kinds = {a.kind for a in assets}
+    if "audio" in kinds:
+        raise Problem(
+            422,
+            "audio_not_postable",
+            "Audio files can't be posted on their own",
+            hint="Use the audio as a slideshow soundtrack (youtube options.audio_media_id).",
+        )
     if "video" in kinds and len(assets) > 1:
         raise Problem(422, "one_video_per_post", "A video post has exactly one video")
     kind = "video" if "video" in kinds else "carousel"

@@ -11,6 +11,7 @@ import { Input, Label, Textarea } from "@/components/ui/input";
 import { api, ApiError, upload, type Account, type Media, type Platform, type Post } from "@/lib/api";
 import { LIMITS, parseTags, renderCaption } from "@/lib/captions";
 import { useWorkspace } from "@/lib/hooks";
+import { uploadMultipart } from "@/lib/multipart";
 import { zonedToUtc } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
@@ -134,13 +135,37 @@ export default function ComposePage() {
   const selected = picked ?? new Set(active.map((a) => a.id));
   const platforms = [...new Set(active.filter((a) => selected.has(a.id)).map((a) => a.platform))];
 
+  const [progress, setProgress] = useState<string | null>(null);
+  const [url, setUrl] = useState("");
+  const cfg = useQuery({
+    queryKey: ["upload-config"],
+    queryFn: () => api<{ multipart: boolean; part_size: number }>("/uploads/config"),
+  });
   const up = useMutation({
     mutationFn: async (files: FileList) => {
       const out: Media[] = [];
-      for (const f of Array.from(files)) out.push(await upload<Media>("/media", f));
+      for (const f of Array.from(files)) {
+        // Big files go straight to object storage in resumable parts when S3/R2 is configured.
+        if (cfg.data?.multipart && f.size > cfg.data.part_size) {
+          out.push(
+            await uploadMultipart<Media>(f, (d, t) => setProgress(`${f.name}: ${Math.floor((d / t) * 100)}%`)),
+          );
+        } else {
+          setProgress(f.name);
+          out.push(await upload<Media>("/media", f));
+        }
+      }
       return out;
     },
     onSuccess: (m) => setMedia((prev) => [...prev, ...m]),
+    onSettled: () => setProgress(null),
+  });
+  const fromUrl = useMutation({
+    mutationFn: (u: string) => api<Media>("/media/import-url", { method: "POST", body: { url: u } }),
+    onSuccess: (m) => {
+      setMedia((prev) => [...prev, m]);
+      setUrl("");
+    },
   });
 
   const submit = useMutation({
@@ -208,7 +233,10 @@ export default function ComposePage() {
       <Card>
         <CardHeader>
           <CardTitle>1. Media</CardTitle>
-          <CardDescription>One vertical video (Short/Reel/TikTok), or several images for a carousel.</CardDescription>
+          <CardDescription>
+            One video (Short/Reel/TikTok), or several images for a carousel (YouTube gets it as a slideshow Short).
+            PostPilot fixes size, frame rate, codecs and loudness for each platform.
+          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <Input
@@ -218,11 +246,30 @@ export default function ComposePage() {
             multiple
             onChange={(e) => e.target.files?.length && up.mutate(e.target.files)}
           />
-          {up.isPending && <p className="text-sm text-muted">Uploading…</p>}
+          <div className="flex gap-2">
+            <Input
+              aria-label="Media URL"
+              placeholder="…or paste a link (direct, Google Drive or Dropbox share link)"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+            />
+            <Button variant="secondary" disabled={!url || fromUrl.isPending} onClick={() => fromUrl.mutate(url)}>
+              {fromUrl.isPending ? "Importing…" : "Import"}
+            </Button>
+          </div>
+          {up.isPending && <p className="text-sm text-muted">Uploading {progress}…</p>}
           {up.error && <Alert tone="danger">{errText(up.error)}</Alert>}
+          {fromUrl.error && <Alert tone="danger">{errText(fromUrl.error)}</Alert>}
           <ul className="flex flex-col gap-1 text-sm">
             {media.map((m) => (
               <li key={m.id} className="flex items-center gap-2" data-testid="media-item">
+                {m.thumbnail_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={m.thumbnail_url} alt="" className="h-12 w-7 rounded object-cover" />
+                ) : m.kind === "image" && m.url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={m.url} alt="" className="h-12 w-7 rounded object-cover" />
+                ) : null}
                 <Badge>{m.kind}</Badge>
                 <span>{m.filename}</span>
                 {m.width && m.height && <span className="text-muted">{m.width}×{m.height}</span>}

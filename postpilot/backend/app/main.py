@@ -17,6 +17,7 @@ from app.api.routes import (
     audit,
     auth,
     health,
+    imports,
     media,
     posts,
     schedule,
@@ -125,6 +126,7 @@ def create_app(*, limiter: RateLimiter | None = None) -> FastAPI:
         media.router,
         posts.router,
         schedule.router,
+        imports.router,
     ):
         app.include_router(r, prefix=API_PREFIX)
     app.state.mcp = mcp_server.mount(app)

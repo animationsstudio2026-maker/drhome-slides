@@ -182,19 +182,21 @@ def demo_account_cmd(platform: str, as_email: str | None = AS) -> None:
 
 @app.command("push")
 def push_cmd(
-    files: list[Path] = typer.Argument(..., exists=True, dir_okay=False, readable=True),
+    files: list[str] = typer.Argument(..., help="files, bundle folders, or http(s) URLs"),
     title: str | None = typer.Option(None, help="YouTube title (and internal title)"),
     caption: str | None = typer.Option(None, help="caption for every platform"),
     hashtags: str | None = typer.Option(None, help="comma-separated hashtags"),
     to: str | None = typer.Option(None, help="platforms, comma-separated (default: connected)"),
     carousel: bool = typer.Option(False, help="all files form one carousel post"),
     post_now: bool = typer.Option(False, "--post-now", help="publish immediately"),
+    queue: bool = typer.Option(False, "--queue", help="add the new posts to the default queue"),
     inline: bool = INLINE,
     as_email: str | None = AS,
 ) -> None:
-    """Upload local files and create one post per file (or one carousel)."""
+    """Create posts from local files (one per file, or one --carousel), bundle folders (video or
+    images + caption.txt/meta.json) and URLs (incl. Drive/Dropbox share links)."""
     from app.services import accounts as accounts_svc
-    from app.services import media
+    from app.services import imports, media
 
     with op_ctx(as_email) as oc:
         oc.need(Perm.CONTENT_WRITE)
@@ -216,7 +218,30 @@ def push_cmd(
                 v["hashtags"] = tags
             captions[p] = v
         ids = []
-        for f in files:
+        bundles: list[dict[str, Any]] = []
+        for ref in files:
+            if ref.startswith(("http://", "https://")):
+                asset = imports.import_url(
+                    oc.db, oc.workspace, ref, oc.actor, created_by=oc.user_id, source="cli"
+                )
+                ids.append(str(asset.id))
+                continue
+            f = Path(ref).expanduser()
+            if f.is_dir():
+                post, warns = imports.import_bundle(
+                    oc.db, oc.workspace, f, oc.actor, source="cli", created_by=oc.user_id
+                )
+                bundles.append(
+                    {
+                        "post": ops.sid(post.id),
+                        "kind": post.kind,
+                        "status": post.status,
+                        **({"warnings": warns} if warns else {}),
+                    }
+                )
+                continue
+            if not f.is_file():
+                fail("file_not_found", f"No file or folder at {ref}")
             with f.open("rb") as fh:
                 asset = media.ingest_stream(
                     oc.db,
@@ -231,12 +256,15 @@ def push_cmd(
                 )
             ids.append(str(asset.id))
         oc.db.commit()
-        groups = [ids] if carousel else [[i] for i in ids]
+        groups = ([ids] if carousel else [[i] for i in ids]) if ids else []
         items = [{"media_ids": g, "title": title, "captions": captions} for g in groups]
-        out = ops.add_content(oc, items)
+        out = ops.add_content(oc, items) if items else {"created": []}
+        out["created"] = bundles + out["created"]
         oc.db.commit()
+        refs = [c["post"] for c in out["created"]]
+        if queue and refs and not post_now:
+            out["scheduled"] = ops.schedule(oc, posts_refs=refs)
         if post_now:
-            refs = [c["post"] for c in out["created"]]
             res = ops.change_post(oc, "post_now", refs)["results"]
             out["results"] = run_inline(oc, res) if inline else res
         emit(out)
@@ -488,3 +516,88 @@ def show_config() -> None:
 
 if __name__ == "__main__":
     app()
+
+
+@app.command("watch")
+def watch_cmd(
+    action: str = typer.Argument("list", help="list | add | scan | remove"),
+    path: str | None = typer.Argument(None, help="folder (add) or watch id (scan/remove)"),
+    no_schedule: bool = typer.Option(False, "--no-schedule", help="import only, don't queue"),
+    as_email: str | None = AS,
+) -> None:
+    """Watch folders: new files there become posts and join the queue automatically."""
+    from sqlalchemy import select
+
+    from app.db.models import WatchFolder
+    from app.services import audit, imports
+
+    with op_ctx(as_email) as oc:
+        db, ws = oc.db, oc.workspace
+        rows = list(db.scalars(select(WatchFolder).where(WatchFolder.workspace_id == ws.id)))
+
+        def row(w: WatchFolder) -> dict[str, Any]:
+            return {
+                "id": ops.sid(w.id),
+                "path": w.path,
+                "auto_schedule": w.auto_schedule,
+                "last_scan": w.last_scan_at.isoformat() if w.last_scan_at else None,
+                **({"error": w.last_error} if w.last_error else {}),
+            }
+
+        def pick() -> WatchFolder:
+            hit = [
+                w
+                for w in rows
+                if path and (str(w.id).replace("-", "").endswith(path) or w.path == path)
+            ]
+            if len(hit) != 1:
+                fail("not_found", f"No watch folder {path!r}", "See `postpilot watch list`.")
+            return hit[0]
+
+        if action == "list":
+            emit({"folders": [row(w) for w in rows]})
+        elif action == "add":
+            oc.need(Perm.SETTINGS_MANAGE)
+            if not path:
+                fail("path_required", "Give the folder to watch")
+            folder = str(imports.check_root(path))
+            if any(w.path == folder for w in rows):
+                fail("already_watched", f"{folder} is already watched")
+            w = WatchFolder(
+                workspace_id=ws.id,
+                path=folder,
+                auto_schedule=not no_schedule,
+                created_by=oc.user_id,
+            )
+            db.add(w)
+            db.flush()
+            audit.record(
+                db,
+                oc.actor,
+                "watch.create",
+                workspace_id=ws.id,
+                entity_type="watch_folder",
+                entity_id=str(w.id),
+                after={"path": folder},
+            )
+            db.commit()
+            emit(row(w))
+        elif action == "scan":
+            emit(imports.scan(db, pick()))
+        elif action == "remove":
+            oc.need(Perm.SETTINGS_MANAGE)
+            w = pick()
+            audit.record(
+                db,
+                oc.actor,
+                "watch.delete",
+                workspace_id=ws.id,
+                entity_type="watch_folder",
+                entity_id=str(w.id),
+                before={"path": w.path},
+            )
+            db.delete(w)
+            db.commit()
+            emit({"removed": w.path})
+        else:
+            fail("unknown_action", f"Unknown action {action!r}", "Use list, add, scan or remove.")

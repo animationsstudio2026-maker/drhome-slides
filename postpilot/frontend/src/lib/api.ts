@@ -93,7 +93,14 @@ export type Workspace = {
   kill_switch: boolean;
   guardrails: Record<string, unknown>;
   brand_voice: Record<string, unknown>;
+  media_settings: MediaSettings;
   role: string | null;
+};
+export type MediaSettings = {
+  loudnorm?: boolean;
+  slide_seconds?: number;
+  slideshow_audio?: string | null;
+  watermark?: { media_id?: string | null; position?: string; opacity?: number; scale?: number; platforms?: string[] } | null;
 };
 export type LoginResult = {
   two_factor_required: boolean;
@@ -163,6 +170,7 @@ export type Media = {
   error: string | null;
   created_at: string;
   url: string | null;
+  thumbnail_url: string | null;
   duplicate_of: string | null;
 };
 export type Variant = {

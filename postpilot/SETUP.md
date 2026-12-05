@@ -45,6 +45,20 @@ Open http://localhost:3000, sign in and set up 2FA (any authenticator app). Then
 
 Services: web `:3000`, API `:8000` (docs at `/docs`), Mailpit `:8025` (emails), MinIO console `:9001`.
 
+### Hands-free intake (watch folder)
+
+Put files in `postpilot/inbox/` on the host (mounted at `/data/inbox`), then add the folder once
+in **Settings → Watch folders** (`/data/inbox`) or with
+`docker compose exec api postpilot watch add /data/inbox`. Every minute PostPilot imports:
+
+- a video file → one post (text from a `<same name>.txt` beside it, if present);
+- a folder → one post: a video, or images as a carousel, with `caption.txt` (caption, hashtags on
+  the last line, optional first line `Title: ...`) and optional `meta.json`
+  (`title`, `caption`, `hashtags`, `platforms`, `slide_seconds`, per-platform overrides) and an
+  audio file (slideshow soundtrack for YouTube).
+
+New posts go straight into the queue. This repo's `slides/day-01/` is a valid bundle.
+
 ## 2. Connect Claude
 
 Create a full-access agent token (shown once): **Settings → API & agent tokens → Create token**, or

@@ -81,12 +81,15 @@ class MediaOut(ORM):
     error: str | None
     created_at: datetime
     url: str | None = None
+    thumbnail_url: str | None = None
     duplicate_of: str | None = None
 
     @classmethod
     def of(cls, a: MediaAsset, duplicate_of: str | None = None) -> MediaOut:
         out = cls.model_validate(a)
         out.url = f"/api/v1/media/{a.id}/file?{sign(a.storage_key)}"
+        if a.thumbnail_key:
+            out.thumbnail_url = f"/api/v1/files/{a.thumbnail_key}?{sign(a.thumbnail_key)}"
         out.duplicate_of = duplicate_of
         return out
 

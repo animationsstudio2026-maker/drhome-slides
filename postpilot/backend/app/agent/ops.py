@@ -32,7 +32,7 @@ from app.db.models import (
 from app.domain.slots import DEFAULT_OFFSETS, default_template
 from app.permissions import Perm
 from app.services import accounts as accounts_svc
-from app.services import audit, media, posts, publisher, scheduling
+from app.services import audit, imports, media, posts, publisher, renditions, scheduling
 from app.services.system import global_kill_switch
 
 SHORT = 10  # hex chars from the random tail of a UUIDv7
@@ -238,7 +238,8 @@ def list_accounts(ctx: OpCtx) -> dict[str, Any]:
 
 # --- content --------------------------------------------------------------------------------------
 def add_content(ctx: OpCtx, items: list[dict[str, Any]]) -> dict[str, Any]:
-    """Create posts from uploaded media ids or server paths, with optional per-platform captions."""
+    """Create posts from media ids, server paths, URLs (incl. Drive/Dropbox share links) or
+    bundle folders, with optional per-platform captions."""
     ctx.need(Perm.CONTENT_WRITE)
     if not items:
         raise Problem(422, "items_required", "Give at least one item")
@@ -255,33 +256,61 @@ def add_content(ctx: OpCtx, items: list[dict[str, Any]]) -> dict[str, Any]:
                 ctx.db, ctx.workspace.id, path, ctx.actor, created_by=ctx.user_id
             )
             media_ids.append(asset.id)
-        if it.get("url") or it.get("urls"):
-            raise Problem(
-                501,
-                "url_import_not_ready",
-                "URL import arrives with the media pipeline (stage 4)",
-                hint="Upload with POST /api/v1/media or `postpilot push <file>` for now.",
+        for url in it.get("urls") or ([it["url"]] if it.get("url") else []):
+            asset = imports.import_url(
+                ctx.db, ctx.workspace, url, ctx.actor, created_by=ctx.user_id
             )
-        if not media_ids:
-            raise Problem(422, "media_required", f"item {i}: give media_id(s) or path(s)")
-        post, warnings = posts.create_post(
-            ctx.db,
-            ctx.workspace,
-            ctx.actor,
-            media_ids=list(media_ids),
-            variants=it.get("captions") or {},
-            title_internal=it.get("title"),
-            tags=it.get("tags"),
-            source=ctx.source,
-            created_by=ctx.user_id,
-            batch_id=batch_id,
-        )
+            media_ids.append(asset.id)
+        if it.get("bundle"):
+            if media_ids:
+                raise Problem(422, "bundle_alone", f"item {i}: a bundle is a whole post")
+            folder = imports.check_root(str(it["bundle"]))
+            post, warnings = imports.import_bundle(
+                ctx.db,
+                ctx.workspace,
+                folder,
+                ctx.actor,
+                source=ctx.source,
+                created_by=ctx.user_id,
+                batch_id=batch_id,
+            )
+            if it.get("captions"):
+                warnings += posts.set_variants(ctx.db, post, dict(it["captions"]), ctx.actor)
+                ctx.db.commit()
+        else:
+            if not media_ids:
+                raise Problem(
+                    422,
+                    "media_required",
+                    f"item {i}: give media_id(s), path(s), url(s) or a bundle folder",
+                )
+            post, warnings = posts.create_post(
+                ctx.db,
+                ctx.workspace,
+                ctx.actor,
+                media_ids=list(media_ids),
+                variants=it.get("captions") or {},
+                title_internal=it.get("title"),
+                tags=it.get("tags"),
+                source=ctx.source,
+                created_by=ctx.user_id,
+                batch_id=batch_id,
+            )
+        blocked = {
+            p: "; ".join(x.message for x in renditions.check(post, p) if not x.fixable)
+            for p in ("youtube", "instagram", "tiktok")
+        }
         created.append(
             {
                 "post": sid(post.id),
                 "kind": post.kind,
                 "status": post.status,
                 **({"warnings": warnings} if warnings else {}),
+                **(
+                    {"cant_post_to": {p: w for p, w in blocked.items() if w}}
+                    if any(blocked.values())
+                    else {}
+                ),
             }
         )
     return {"created": created, **({"batch": batch_id} if batch_id else {})}

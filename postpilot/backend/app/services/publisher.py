@@ -32,6 +32,7 @@ from app.core.timeutil import utcnow
 from app.db import session as db_session
 from app.db.models import (
     ACTIVE_PUB_STATES,
+    TERMINAL_PUB_STATES,
     AccountStatus,
     Post,
     PostStatus,
@@ -54,7 +55,7 @@ from app.platforms.base import (
     TransientError,
 )
 from app.services import accounts as accounts_svc
-from app.services import audit, posts, quotas
+from app.services import audit, posts, quotas, renditions
 from app.services.system import global_kill_switch
 from app.storage import get_storage
 
@@ -84,20 +85,13 @@ def _check_can_publish(db: Session, ws: Workspace, post: Post) -> None:
             "This post needs approval before it can publish",
             hint="An Owner or Approver can approve it (approval is on for this workspace).",
         )
-    if post.kind == "carousel":
-        pass  # per-platform support is checked per account below
 
 
 def _account_ok(acct: SocialAccount, post: Post) -> None:
     if acct.status == AccountStatus.DISABLED:
         raise Problem(409, "account_disabled", f"@{acct.handle} is disconnected")
-    if post.kind == "carousel" and acct.platform == "youtube":
-        raise Problem(
-            422,
-            "youtube_needs_video",
-            "YouTube can't post image carousels",
-            hint="Stage 4 converts carousels to a slideshow Short automatically.",
-        )
+    # Media fit (length, image count, ...) is checked when the media is prepared, so an unfixable
+    # file fails with a clear media_invalid error; carousels reach YouTube as slideshows.
 
 
 def upsert_publications(
@@ -254,9 +248,31 @@ class Outcome:
     detail: str | None = None
 
 
+def prepare_media(db: Session, pub: Publication) -> None:
+    """Make (or reuse) the renditions this publication needs. Runs *before* the lease is taken,
+    so a long render can't outlive it; errors resurface inside the publish run itself."""
+    if pub.state in TERMINAL_PUB_STATES or (pub.checkpoint or {}).get("remote_id"):
+        return
+    post = db.get(Post, pub.post_id)
+    ws = db.get(Workspace, pub.workspace_id)
+    acct = db.get(SocialAccount, pub.social_account_id)
+    if not (post and ws and acct):
+        return
+    variant = posts.variant_for(post, acct.platform, acct.id)
+    try:
+        renditions.for_platform(db, ws, post, acct.platform, variant.options if variant else {})
+        db.commit()
+    except Exception as exc:  # reported by the publish run, with retries and alerts
+        db.rollback()
+        log.info("prepare_media.failed", publication_id=str(pub.id), error=str(exc)[:300])
+
+
 def execute(pub_id: uuid.UUID | str, owner: str = WORKER_ID) -> Outcome:
     pid = pub_id if isinstance(pub_id, uuid.UUID) else uuid.UUID(str(pub_id))
     with db_session.get_sessionmaker()() as db:
+        early = db.get(Publication, pid)
+        if early is not None:
+            prepare_media(db, early)
         if not claim(db, pid, owner):
             return Outcome(str(pid), "skipped_claim")
         pub = db.get(Publication, pid)
@@ -367,12 +383,20 @@ def _prepare(
     adapter = registry.get_adapter(acct.platform, dry_run=pub.dry_run)
     variant = posts.variant_for(post, acct.platform, acct.id)
     tokens = accounts_svc.tokens_for(db, acct, adapter)
+    ws = db.get(Workspace, pub.workspace_id)
+    assert ws is not None
+    try:
+        prepared = renditions.for_platform(
+            db, ws, post, acct.platform, variant.options if variant else {}
+        )
+    except renditions.RenditionError as exc:
+        raise PermanentError(str(exc), code=exc.code) from None
     ctx = PublishContext(
         publication_id=str(pub.id),
         idempotency_key=pub.idempotency_key,
         tokens=tokens,
         account=AccountInfo(external_id=acct.external_id, handle=acct.handle),
-        media=_media_refs(post),
+        media=_media_refs(prepared),
         title=(variant.title if variant else None) or post.title_internal,
         caption=posts.render_caption(variant.caption, variant.hashtags) if variant else "",
         options=dict(variant.options) if variant else {},
@@ -409,23 +433,22 @@ def _gate(db: Session, ws: Workspace, acct: SocialAccount) -> tuple[PubState, st
     return None
 
 
-def _media_refs(post: Post) -> list[MediaRef]:
+def _media_refs(prepared: list[renditions.Prepared]) -> list[MediaRef]:
     storage = get_storage()
-    refs = []
-    for pm in post.media:
-        a = pm.asset
-        refs.append(
-            MediaRef(
-                kind=a.kind,
-                path=str(storage.local_path(a.storage_key)),
-                size=a.size,
-                mime=a.mime or ("video/mp4" if a.kind == "video" else "image/jpeg"),
-                duration_ms=a.duration_ms,
-                width=a.width,
-                height=a.height,
-            )
+    return [
+        MediaRef(
+            kind=p.kind,
+            path=str(p.path),
+            # Instagram and TikTok pull media by URL; a day is enough for their processing.
+            url=storage.public_url(p.key, expires_in=24 * 3600),
+            size=p.size or p.path.stat().st_size,
+            mime=p.mime,
+            duration_ms=p.duration_ms,
+            width=p.width,
+            height=p.height,
         )
-    return refs
+        for p in prepared
+    ]
 
 
 def _after_publish(

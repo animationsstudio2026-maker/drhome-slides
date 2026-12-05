@@ -155,14 +155,17 @@ def build_server() -> MCPServer:
             list[dict[str, Any]],
             Field(
                 description=(
-                    "One post per item. Keys: media_id/media_ids (uploaded media) or "
-                    "path/paths (server files under IMPORT_ROOTS); optional title, tags, captions="
-                    "{platform: {title, caption, hashtags[], first_comment, options}}."
+                    "One post per item. Media from: media_id/media_ids (uploaded), path/paths "
+                    "(server files under IMPORT_ROOTS), url/urls (public links, Drive/Dropbox "
+                    "share links) or bundle (a folder: video or images + caption.txt/meta.json). "
+                    "Images make a carousel (a slideshow Short on YouTube). Optional title, tags, "
+                    "captions={platform: {title, caption, hashtags[], first_comment, options}}."
                 )
             ),
         ],
     ) -> dict[str, Any]:
-        """Create posts from media. Several items share a batch id (undo with change_post)."""
+        """Create posts from media. Several items share a batch id (undo with change_post).
+        Media is fixed per platform automatically; `cant_post_to` lists what can't be fixed."""
         return _run(ctx, lambda oc: ops.add_content(oc, items))
 
     @server.tool()

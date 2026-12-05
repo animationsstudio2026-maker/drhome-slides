@@ -1,0 +1,76 @@
+# Media profiles per platform, checked against ffprobe output before publishing.
+# Sources (verify again at each platform's stage):
+#   YouTube Shorts: <= 3 min, vertical or square.
+#   Instagram Reels (Content Publishing API): 3 s - 15 min, H.264/HEVC, AAC <= 48 kHz,
+#     23-60 fps, <= 1920 px wide, <= 25 Mbps video, <= 300 MB. Images: JPEG, 4:5 .. 1.91:1,
+#     320-1440 px wide, <= 8 MB. Carousels: 2-10 items.
+#   TikTok Content Posting API: video 3 s - 10 min (creator_info may lower it), H.264,
+#     23-60 fps, >= 360 px, <= 4 GB. Photos: JPEG/WEBP, <= 20 MB, up to 35 per post.
+# Renditions target the "render" block: 1080x1920 H.264 High, yuv420p, constant frame rate,
+# AAC 48 kHz stereo, +faststart, loudness -14 LUFS.
+
+render:
+  video:
+    width: 1080
+    height: 1920
+    fps_min: 23
+    fps_max: 60
+    fps_default: 30
+    crf: 20
+    maxrate_kbps: 12000
+    audio_rate: 48000
+    audio_kbps: 192
+    loudness_lufs: -14
+    true_peak_db: -1.5
+  slideshow:
+    seconds_per_slide: 3.0
+    fade_seconds: 0.4
+
+youtube:
+  video:
+    min_duration_s: 0
+    max_duration_s: 180
+    aspect: vertical_or_square
+    max_size_mb: 256000
+  carousel_as_video: true   # YouTube's API has no image posts: carousels become a slideshow Short
+
+instagram:
+  video:
+    min_duration_s: 3
+    max_duration_s: 900
+    fps_min: 23
+    fps_max: 60
+    max_width: 1920
+    max_video_kbps: 25000
+    max_audio_rate: 48000
+    codecs: [h264, hevc]
+    audio_codecs: [aac]
+    max_size_mb: 300
+  image:
+    formats: [jpeg]
+    min_aspect: 0.8      # 4:5
+    max_aspect: 1.91
+    min_width: 320
+    max_width: 1440
+    max_size_mb: 8
+    render: {width: 1080, height: 1350}
+  carousel:
+    min_items: 2
+    max_items: 10
+
+tiktok:
+  video:
+    min_duration_s: 3
+    max_duration_s: 600
+    fps_min: 23
+    fps_max: 60
+    min_height: 360
+    codecs: [h264, hevc, vp8, vp9]
+    max_size_mb: 4096
+  image:
+    formats: [jpeg, webp]
+    max_size_mb: 20
+    render: {width: 1080, height: 1920}
+  carousel:
+    min_items: 1
+    max_items: 35

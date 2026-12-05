@@ -27,6 +27,7 @@ def make_celery() -> Celery:
         task_routes={
             "publish.*": {"queue": "publish"},
             "schedule.*": {"queue": "default"},
+            "media.*": {"queue": "media"},
             "system.*": {"queue": "default"},
         },
         beat_schedule={
@@ -38,6 +39,18 @@ def make_celery() -> Celery:
             },
             # Daily minimum: fill short days in the next week from the backlog, else alert.
             "coverage": {"task": "schedule.coverage", "schedule": 3600.0},
+            # Watch folders: new files become posts and go into the queue, no clicks.
+            "watch": {
+                "task": "media.watch",
+                "schedule": s.watch_interval_s,
+                "options": {"queue": "media", "expires": s.watch_interval_s},
+            },
+            # Render media for posts due in the next 6 hours, so publishing never waits on ffmpeg.
+            "prepare": {
+                "task": "media.prepare",
+                "schedule": 600.0,
+                "options": {"queue": "media", "expires": 600.0},
+            },
         },
     )
     return app

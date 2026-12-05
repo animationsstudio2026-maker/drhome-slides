@@ -29,6 +29,8 @@ backend/app/
   db/          Base, UTCDateTime, EncryptedText, models/, session
   services/    business logic (auth, workspaces, tokens, audit, system, ...)
   api/         deps.py (auth, CSRF, workspace, require(perm)), schemas.py, routes/
+  media/       platform_specs.yaml, validation rules, ffmpeg (sandboxed) and image renditions
+  storage/     local disk or S3/R2/MinIO (presigned URLs, multipart)
   platforms/   base.py (adapter Protocol + typed errors), mock.py, registry.py, <platform>.py
   workers/     celery_app.py, tasks/
   agent/       ops.py (task-shaped operations) + mcp_server.py (MCP at /mcp)

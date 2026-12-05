@@ -93,6 +93,7 @@ class WorkspacePatch(BaseModel):
     approval_required: bool | None = None
     guardrails: dict[str, Any] | None = None
     brand_voice: dict[str, Any] | None = None
+    media_settings: dict[str, Any] | None = None
 
 
 class WorkspaceOut(ORM):
@@ -104,6 +105,7 @@ class WorkspaceOut(ORM):
     kill_switch: bool
     guardrails: dict[str, Any]
     brand_voice: dict[str, Any]
+    media_settings: dict[str, Any] = {}
     role: str | None = None
 
 

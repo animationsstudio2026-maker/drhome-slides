@@ -21,6 +21,7 @@ from app.db.models.enums import (
     Role,
     TokenKind,
 )
+from app.db.models.media import MediaRendition, WatchedFile, WatchFolder
 from app.db.models.schedule import (
     Queue,
     QueueItem,
@@ -44,6 +45,7 @@ __all__ = [
     "AppState",
     "AuditLog",
     "MediaAsset",
+    "MediaRendition",
     "MediaStatus",
     "Membership",
     "OAuthState",
@@ -67,5 +69,7 @@ __all__ = [
     "TokenKind",
     "User",
     "UserSession",
+    "WatchFolder",
+    "WatchedFile",
     "Workspace",
 ]

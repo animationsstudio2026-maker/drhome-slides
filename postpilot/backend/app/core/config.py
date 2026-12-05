@@ -69,6 +69,15 @@ class Settings(BaseSettings):
     # Server folders the CLI/MCP may import from by path (comma list). Empty = path import off.
     import_roots: Annotated[list[str], NoDecode] = Field(default_factory=list)
     max_upload_mb: int = 4096
+    storage_backend: Literal["auto", "local", "s3"] = "auto"  # auto: s3 when S3 keys are set
+    ffmpeg_timeout_s: float = 1800.0
+    ffmpeg_max_output_mb: int = 8192
+    ffmpeg_preset: str = "medium"  # libx264 preset; "veryfast" trades size for speed
+    media_auto_fix: bool = True  # make per-platform renditions before publishing
+    media_loudnorm: bool = True  # two-pass loudness normalisation to -14 LUFS
+    watch_interval_s: float = 60.0
+    watch_settle_s: float = 30.0  # a file must be unchanged this long before import
+    url_import_timeout_s: float = 600.0
 
     # --- object storage (S3 / R2 / MinIO) ---
     s3_endpoint_url: str | None = None

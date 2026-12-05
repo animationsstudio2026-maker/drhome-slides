@@ -28,6 +28,7 @@ log = get_logger(__name__)
 
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm", ".mkv"}
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp"}
+AUDIO_EXT = {".mp3", ".m4a", ".aac", ".wav", ".ogg", ".flac"}
 
 
 def kind_for(filename: str | None, mime: str | None) -> str:
@@ -36,11 +37,45 @@ def kind_for(filename: str | None, mime: str | None) -> str:
         return "video"
     if (mime or "").startswith("image/") or ext in IMAGE_EXT:
         return "image"
+    if (mime or "").startswith("audio/") or ext in AUDIO_EXT:
+        return "audio"  # soundtrack for slideshows; never posted on its own
     raise Problem(
         415,
         "unsupported_media_type",
-        "Only video (mp4, mov, webm) and image (jpg, png, webp) files are supported",
+        "Only video (mp4, mov, webm), image (jpg, png, webp) and audio (mp3, m4a, wav) "
+        "files are supported",
     )
+
+
+def sniff(path: Path) -> tuple[str, str] | None:
+    """(kind, mime) from the first bytes, or None. The client's claimed type is not trusted."""
+    try:
+        with path.open("rb") as f:
+            head = f.read(16)
+    except OSError:
+        return None
+    if head.startswith(b"\x89PNG"):
+        return "image", "image/png"
+    if head.startswith(b"\xff\xd8\xff"):
+        return "image", "image/jpeg"
+    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        return "image", "image/webp"
+    if head[:4] == b"RIFF" and head[8:12] == b"WAVE":
+        return "audio", "audio/wav"
+    if head[4:8] == b"ftyp":
+        brand = head[8:12]
+        if brand in (b"M4A ", b"M4B "):
+            return "audio", "audio/mp4"
+        return "video", "video/quicktime" if brand == b"qt  " else "video/mp4"
+    if head.startswith(b"\x1aE\xdf\xa3"):
+        return "video", "video/webm"
+    if head.startswith((b"ID3", b"\xff\xfb", b"\xff\xf3", b"\xff\xf2")):
+        return "audio", "audio/mpeg"
+    if head.startswith(b"OggS"):
+        return "audio", "audio/ogg"
+    if head.startswith(b"fLaC"):
+        return "audio", "audio/flac"
+    return None
 
 
 def probe(path: Path) -> dict[str, Any]:
@@ -107,6 +142,18 @@ def _apply_probe(asset: MediaAsset, data: dict[str, Any]) -> None:
         asset.probe["error"] = data["error"]
 
 
+def _image_size(asset: MediaAsset, path: Path) -> None:
+    """Pillow fallback when ffprobe is missing; unreadable images fail here, not at publish."""
+    from app.media import images
+
+    try:
+        asset.width, asset.height = images.size_of(path)
+        asset.status = MediaStatus.READY
+    except Exception:
+        asset.status = MediaStatus.FAILED
+        asset.error = "The file could not be read as an image"
+
+
 def _int(v: Any) -> int | None:
     try:
         return int(v)
@@ -126,7 +173,7 @@ def ingest_stream(
     source_ref: str | None = None,
     created_by: uuid.UUID | None = None,
 ) -> MediaAsset:
-    kind = kind_for(filename, mime)
+    kind_for(filename, mime)  # reject unsupported types before storing anything
     storage = get_storage()
     key = new_key(str(workspace_id), filename)
     max_bytes = get_settings().max_upload_mb * 1024 * 1024
@@ -137,6 +184,41 @@ def ingest_stream(
     if size == 0:
         storage.delete(key)
         raise Problem(400, "empty_file", "The file is empty")
+    return register(
+        db,
+        workspace_id,
+        key,
+        size,
+        digest,
+        filename,
+        mime,
+        actor,
+        source=source,
+        source_ref=source_ref,
+        created_by=created_by,
+    )
+
+
+def register(
+    db: Session,
+    workspace_id: uuid.UUID,
+    key: str,
+    size: int,
+    digest: str,
+    filename: str | None,
+    mime: str | None,
+    actor: audit.Actor,
+    *,
+    source: str = "upload",
+    source_ref: str | None = None,
+    created_by: uuid.UUID | None = None,
+) -> MediaAsset:
+    """Record an object already in storage: probe it, make a thumbnail, flag duplicates."""
+    storage = get_storage()
+    kind = kind_for(filename, mime)
+    sniffed = sniff(storage.local_path(key))
+    if sniffed:
+        kind, mime = sniffed
     asset = MediaAsset(
         workspace_id=workspace_id,
         kind=kind,
@@ -151,13 +233,21 @@ def ingest_stream(
         created_by=created_by,
     )
     _apply_probe(asset, probe(storage.local_path(key)))
-    if asset.probe.get("error") and kind == "video":
+    if asset.probe.get("error") and kind in ("video", "audio"):
         asset.status = MediaStatus.FAILED
-        asset.error = "The file could not be read as a video"
+        asset.error = f"The file could not be read as {kind}"
+    elif kind == "image" and not asset.width:
+        _image_size(asset, storage.local_path(key))
     else:
         asset.status = MediaStatus.READY
     db.add(asset)
     db.flush()
+    if asset.kind == "video" and asset.status == MediaStatus.READY:
+        from app.services import renditions
+
+        thumb = renditions.thumbnail(db, asset)
+        if thumb is not None:
+            asset.thumbnail_key = thumb.storage_key
     dup = duplicate_of(db, asset)
     audit.record(
         db,

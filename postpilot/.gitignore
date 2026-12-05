@@ -31,3 +31,7 @@ celerybeat-schedule*
 .DS_Store
 .idea/
 .vscode/
+
+# watch-folder drop zone (contents are user media)
+inbox/*
+!inbox/.gitkeep

@@ -18,6 +18,9 @@ os.environ.setdefault("REDIS_URL", "redis://localhost:1/0")  # unreachable on pu
 os.environ.setdefault("OWNER_EMAIL", "")
 os.environ.setdefault("OWNER_PASSWORD", "")
 os.environ.setdefault("SMTP_HOST", "")
+# Renditions are off by default in tests (speed); tests/test_media_pipeline.py turns them on.
+os.environ.setdefault("MEDIA_AUTO_FIX", "false")
+os.environ.setdefault("FFMPEG_PRESET", "veryfast")  # ultrafast drops the High profile
 
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -93,7 +96,7 @@ def _wire(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFact
 
 @pytest.fixture(scope="session")
 def sample_video(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """A 1-second 360x640 H.264 clip made with ffmpeg (bytes-only stand-in if ffmpeg is missing)."""
+    """A 4-second 360x640 H.264 clip made with ffmpeg (bytes-only stand-in if ffmpeg is missing)."""
     out = tmp_path_factory.mktemp("clips") / "short.mp4"
     exe = shutil.which("ffmpeg")
     if exe:
@@ -112,7 +115,7 @@ def sample_video(tmp_path_factory: pytest.TempPathFactory) -> Path:
                 "-i",
                 "sine=frequency=440:sample_rate=48000",
                 "-t",
-                "1",
+                "4",  # Instagram and TikTok need at least 3 s
                 "-c:v",
                 "libx264",
                 "-pix_fmt",

@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Select } from "@/components/ui/input";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, upload, type Media, type MediaSettings } from "@/lib/api";
 import { useWorkspace } from "@/lib/hooks";
 import { formatDateTime } from "@/lib/utils";
 
@@ -48,6 +48,100 @@ function WorkspaceCard() {
         </div>
         {save.error && <Alert tone="danger">{errText(save.error)}</Alert>}
         <div><Button onClick={() => save.mutate()} disabled={save.isPending}>Save</Button></div>
+      </CardContent>
+    </Card>
+  );
+}
+
+type Watch = { id: string; path: string; enabled: boolean; auto_schedule: boolean; last_scan_at: string | null; last_error: string | null };
+
+function MediaCard() {
+  const qc = useQueryClient();
+  const ws = useWorkspace();
+  const [draft, setDraft] = useState<MediaSettings | null>(null);
+  const cur: MediaSettings = draft ?? ws.data?.media_settings ?? {};
+  const wm = cur.watermark ?? {};
+  const save = useMutation({
+    mutationFn: () => api(`/workspaces/${ws.data!.id}`, { method: "PATCH", body: { media_settings: cur } }),
+    onSuccess: () => { setDraft(null); qc.invalidateQueries({ queryKey: ["workspace"] }); },
+  });
+  const logo = useMutation({
+    mutationFn: (f: File) => upload<Media>("/media", f),
+    onSuccess: (m) => setDraft({ ...cur, watermark: { ...wm, media_id: m.id } }),
+  });
+  if (!ws.data) return null;
+  return (
+    <Card>
+      <CardHeader><CardTitle>Media</CardTitle>
+        <CardDescription>Every post is converted for each platform (1080×1920, H.264, AAC, 30–60 fps). These are the extras.</CardDescription></CardHeader>
+      <CardContent className="flex flex-col gap-3 text-sm">
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={cur.loudnorm ?? true} onChange={(e) => setDraft({ ...cur, loudnorm: e.target.checked })} />
+          Even out loudness (−14 LUFS, the level the platforms play at)
+        </label>
+        <div className="flex items-center gap-2">
+          <Label htmlFor="slide-s">Seconds per slide (carousel → YouTube Short)</Label>
+          <Input id="slide-s" type="number" min={1} max={15} step={0.5} className="w-24" value={cur.slide_seconds ?? 3}
+            onChange={(e) => setDraft({ ...cur, slide_seconds: Number(e.target.value) })} />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span>Watermark / logo:</span>
+          {wm.media_id ? <Badge variant="success">set</Badge> : <Badge>none</Badge>}
+          <Input type="file" accept="image/png,image/webp" aria-label="Logo file" className="w-64"
+            onChange={(e) => e.target.files?.[0] && logo.mutate(e.target.files[0])} />
+          <Select aria-label="Logo position" className="w-40" value={wm.position ?? "bottom-right"}
+            onChange={(e) => setDraft({ ...cur, watermark: { ...wm, position: e.target.value } })}>
+            {["bottom-right", "bottom-left", "top-right", "top-left", "center"].map((p) => <option key={p}>{p}</option>)}
+          </Select>
+          {wm.media_id && <Button size="sm" variant="ghost" onClick={() => setDraft({ ...cur, watermark: null })}>Remove</Button>}
+        </div>
+        {(save.error || logo.error) && <Alert tone="danger">{errText(save.error ?? logo.error)}</Alert>}
+        <div><Button onClick={() => save.mutate()} disabled={!draft || save.isPending}>Save media settings</Button></div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function WatchFoldersCard() {
+  const qc = useQueryClient();
+  const [path, setPath] = useState("");
+  const list = useQuery({ queryKey: ["watch"], queryFn: () => api<Watch[]>("/watch-folders") });
+  const refresh = () => qc.invalidateQueries({ queryKey: ["watch"] });
+  const add = useMutation({
+    mutationFn: () => api("/watch-folders", { method: "POST", body: { path } }),
+    onSuccess: () => { setPath(""); refresh(); },
+  });
+  const del = useMutation({ mutationFn: (id: string) => api(`/watch-folders/${id}`, { method: "DELETE" }), onSuccess: refresh });
+  const scan = useMutation({
+    mutationFn: (id: string) => api<{ imported: string[]; scheduled: number; waiting: number }>(`/watch-folders/${id}/scan`, { method: "POST" }),
+    onSuccess: refresh,
+  });
+  return (
+    <Card>
+      <CardHeader><CardTitle>Watch folders</CardTitle>
+        <CardDescription>
+          Drop a video, or a folder of slides with caption.txt, into a watched server folder: it becomes a post and goes
+          into the queue within a minute. Folders must be under IMPORT_ROOTS.
+        </CardDescription></CardHeader>
+      <CardContent className="flex flex-col gap-3 text-sm">
+        <ul className="flex flex-col gap-1" data-testid="watch-folders">
+          {(list.data ?? []).map((w) => (
+            <li key={w.id} className="flex flex-wrap items-center gap-2">
+              <code className="text-xs">{w.path}</code>
+              {w.auto_schedule && <Badge variant="primary">auto-queue</Badge>}
+              <span className="text-xs text-muted">{w.last_scan_at ? `scanned ${formatDateTime(w.last_scan_at)}` : "not scanned yet"}</span>
+              {w.last_error && <span className="text-danger">{w.last_error}</span>}
+              <Button size="sm" variant="ghost" onClick={() => scan.mutate(w.id)}>Scan now</Button>
+              <Button size="sm" variant="ghost" onClick={() => del.mutate(w.id)}>Remove</Button>
+            </li>
+          ))}
+        </ul>
+        {scan.data && <Alert tone="success">Imported {scan.data.imported.length}, queued {scan.data.scheduled}{scan.data.waiting ? `, ${scan.data.waiting} still copying` : ""}.</Alert>}
+        <div className="flex gap-2">
+          <Input aria-label="Folder path" placeholder="/data/inbox" value={path} onChange={(e) => setPath(e.target.value)} />
+          <Button onClick={() => add.mutate()} disabled={!path || add.isPending}>Watch</Button>
+        </div>
+        {(add.error || scan.error) && <Alert tone="danger">{errText(add.error ?? scan.error)}</Alert>}
       </CardContent>
     </Card>
   );
@@ -207,6 +301,8 @@ export default function SettingsPage() {
       <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
       <WorkspaceCard />
       <KillSwitchCard />
+      <MediaCard />
+      <WatchFoldersCard />
       <TokensCard />
       <MembersCard />
       <SessionsCard />

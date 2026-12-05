@@ -89,6 +89,34 @@ changed here.
   YouTube, the Google Cloud project; window is the Pacific day). A full bucket or a
   `quotaExceeded` answer defers the post to the window reset without counting an attempt.
   Dry-run skips quotas.
+- **Media: one video rendition serves every platform.** The render target (1080×1920 H.264
+  High, CFR 23–60 fps, AAC 48 kHz stereo, ≤12 Mbps, +faststart, −14 LUFS) is inside YouTube's,
+  Instagram's and TikTok's rules, so a video is rendered once, not three times. Images get
+  per-platform renditions (Instagram 4:5, TikTok 9:16). Rules live in
+  `app/media/platform_specs.yaml`.
+- **Renditions are cached by a hash of every input** (source SHA-256, render spec, loudness,
+  watermark, slide timing; `renditions.VERSION` bumps all). They're made by the `media.prepare`
+  task for posts due within 6 hours and, failing that, just before publishing, *before* the
+  publish lease is claimed so a long render can never outlive the lease.
+- **Never cut silently.** Too long / too short / too many slides are reported (`media-check`,
+  `cant_post_to` in `add_content`, the scheduler's `skipped`) and fail with `media_invalid`;
+  everything else is fixed automatically. Output length is always the source length (`-t`):
+  ffmpeg's `apad` + `-shortest` inside `filter_complex` never ends, which we hit in testing.
+- **Carousels become slideshow Shorts on YouTube** (on by default, 3 s per slide with a short
+  fade, silent unless a soundtrack is given in the bundle or settings).
+- **The file's bytes decide its type**, not the client's Content-Type (magic-number sniffing).
+- **ffmpeg sandbox:** `-protocol_whitelist file` on every input, a wall-clock timeout, CPU-time
+  and output-size rlimits, `nice 10`, non-root container user, `media` Celery queue.
+- **URL import pins the checked IP.** Every hop (max 5 redirects) is resolved and refused if any
+  address is private/loopback/link-local/reserved; the request then goes to that exact IP with
+  the original Host header and SNI, so DNS rebinding can't swap the target. Drive/Dropbox share
+  links are rewritten to direct downloads.
+- **Watch folders are DB-tracked** (`watched_files`: folder, name, size+mtime fingerprint), so a
+  file is imported once and a changed file is imported again. A file must be unchanged for
+  `WATCH_SETTLE_S` (or a bundle can contain `.ready`); `*.part`/`*.crdownload` are skipped.
+- **Browser uploads use a small built-in multipart client** (`src/lib/multipart.ts`) instead of
+  Uppy: presigned part URLs, 4 parallel parts with retries, resume via `list_parts` and
+  localStorage. Same protocol Uppy's S3 plugin uses, three fewer dependencies.
 
 ## Frontend
 

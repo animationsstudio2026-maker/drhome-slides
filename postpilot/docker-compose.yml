@@ -17,8 +17,13 @@ x-backend: &backend
     SMTP_HOST: ${SMTP_HOST:-mailpit}
     SMTP_PORT: ${SMTP_PORT:-1025}
     SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+    MEDIA_ROOT: /data/media  # cache and scratch space for renditions
+    IMPORT_ROOTS: ${IMPORT_ROOTS:-/data/inbox}
   volumes:
     - media:/data
+    # Watch folder: drop files (or bundle folders) into ./inbox on the host; add it as a watch
+    # folder at /data/inbox in Settings (or `postpilot watch add /data/inbox`).
+    - ./inbox:/data/inbox:ro
   depends_on:
     postgres: { condition: service_healthy }
     redis: { condition: service_healthy }

@@ -23,6 +23,9 @@ class Workspace(IdMixin, TimestampMixin, Base):
     # daily_minimum / warn_above defaults per platform, low-runway days, etc.
     guardrails: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     brand_voice: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    # Media defaults: {"loudnorm": bool, "slide_seconds": float, "slideshow_audio": media id,
+    # "watermark": {"media_id", "position", "opacity", "scale", "platforms": [...]}}
+    media_settings: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
 
     memberships: Mapped[list[Membership]] = relationship(
         back_populates="workspace", cascade="all, delete-orphan"

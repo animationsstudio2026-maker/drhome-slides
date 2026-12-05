@@ -125,8 +125,10 @@ def test_errors_are_compact_and_actionable(owner_client, db: Session) -> None:
     assert err["error"] == "not_found"
     err = m.call("change_post", action="explode", posts=["x"])
     assert err["error"] == "unknown_action"
-    err = m.call("add_content", items=[{"url": "https://example.com/v.mp4"}])
-    assert err["error"] == "url_import_not_ready" and "hint" in err
+    err = m.call("add_content", items=[{"url": "http://127.0.0.1/v.mp4"}])
+    assert err["error"] == "url_not_allowed" and "hint" in err
+    err = m.call("add_content", items=[{"title": "nothing"}])
+    assert err["error"] == "media_required"
 
 
 def test_scopes_limit_the_agent(owner_client, db: Session, sample_video: Path) -> None:
