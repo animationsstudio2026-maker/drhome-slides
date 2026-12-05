@@ -117,6 +117,21 @@ changed here.
 - **Browser uploads use a small built-in multipart client** (`src/lib/multipart.ts`) instead of
   Uppy: presigned part URLs, 4 parallel parts with retries, resume via `list_parts` and
   localStorage. Same protocol Uppy's S3 plugin uses, three fewer dependencies.
+- **Instagram uses "Instagram API with Instagram Login"** (graph.instagram.com), not the Facebook
+  Login flavour: no Facebook Page to link, one OAuth hop, and it covers Reels, images, carousels,
+  comments and insights. Business/Creator accounts only (an API rule).
+- **Instagram's posting limit is read live** (`content_publishing_limit`) in preflight instead of
+  hard-coding 50/24 h, and a used-up limit is a deferral (`RateLimitedError`), never a failure.
+- **Instagram checkpoints:** `children` (per carousel item) → `container_created` →
+  `publish_requested` → `published`. A container can be published once, so recovery asks the
+  container's `status_code`; `PUBLISHED` means "find the media by caption and time", never
+  "publish again". Expired containers (24 h) are recreated; `ERROR` is permanent.
+- **Per-adapter token refresh margin.** Google tokens refresh 5 minutes before expiry; Instagram's
+  60-day tokens refresh with 10 days left, and `system.refresh_tokens` (every 6 h) renews tokens of
+  accounts that aren't posting.
+- **Instagram videos: URL when public, upload otherwise.** Video containers use `video_url` when
+  the storage URL is public (S3/R2), else `upload_type=resumable` to rupload.facebook.com with the
+  local file. Images have no upload option, so they need public storage.
 
 ## Frontend
 

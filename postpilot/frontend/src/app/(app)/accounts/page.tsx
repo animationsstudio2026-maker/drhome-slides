@@ -12,7 +12,7 @@ import { api, ApiError, type Account, type ConnectResult, type Platform } from "
 
 const PLATFORMS: { id: Platform; name: string; note: string }[] = [
   { id: "youtube", name: "YouTube Shorts", note: "Google OAuth. 100 uploads/day per Google Cloud project." },
-  { id: "instagram", name: "Instagram", note: "Business or Creator account linked to a Facebook Page." },
+  { id: "instagram", name: "Instagram", note: "Business or Creator account (no Facebook Page needed)." },
   { id: "tiktok", name: "TikTok", note: "Content Posting API. Private-only until the app passes audit." },
 ];
 
@@ -146,7 +146,7 @@ function ConnectCard() {
     mutationFn: (v: { platform: Platform; demo?: boolean }) =>
       api<ConnectResult>(`/accounts/connect/${v.platform}`, {
         method: "POST",
-        body: { demo: v.demo ?? null, features: firstComment && v.platform === "youtube" ? ["first_comment"] : [] },
+        body: { demo: v.demo ?? null, features: firstComment && v.platform !== "tiktok" ? ["first_comment"] : [] },
       }),
     onSuccess: (r) => {
       if (r.authorization_url) window.location.assign(r.authorization_url);
@@ -181,7 +181,7 @@ function ConnectCard() {
         </div>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={firstComment} onChange={(e) => setFirstComment(e.target.checked)} />
-          YouTube: also ask for permission to post a first comment (adds the youtube.force-ssl scope)
+          YouTube and Instagram: also ask for permission to post a first comment
         </label>
         {connect.error && <Alert tone="danger">{errText(connect.error)}</Alert>}
       </CardContent>

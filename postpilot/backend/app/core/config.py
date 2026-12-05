@@ -93,6 +93,10 @@ class Settings(BaseSettings):
     youtube_chunk_size_mb: int = 8  # resumable upload chunk (multiple of 256 KiB)
     instagram_app_id: str | None = None
     instagram_app_secret: str | None = None
+    instagram_api_version: str = "v25.0"
+    instagram_upload_mode: str = "auto"  # auto | url | resumable
+    instagram_poll_interval_s: float = 5.0
+    instagram_max_wait_s: float = 300.0
     tiktok_client_key: str | None = None
     tiktok_client_secret: str | None = None
 

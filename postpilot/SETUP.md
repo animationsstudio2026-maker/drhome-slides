@@ -136,9 +136,43 @@ Two switches, both deliberate:
 A post goes out for real only when **both** are live. The **kill switch** (Settings) halts every
 publish immediately. Queued posts wait and nothing is lost.
 
-## Instagram and TikTok
+## Instagram
 
-Coming in the next stages; their sections will be added here. Until then use demo accounts.
+PostPilot uses **Instagram API with Instagram Login**: no Facebook Page needed. The account must be
+**Business or Creator** (Instagram app → Settings → Account type and tools → Switch to professional
+account; free).
+
+1. **App.** Go to https://developers.facebook.com/apps → *Create app* → use case **Manage messaging
+   & content on Instagram** (type *Business*).
+2. **Instagram product.** In the app: *Instagram → API setup with Instagram login*.
+   - Note the **Instagram app ID** and **Instagram app secret** (not the Facebook app ID).
+   - *Set up Instagram business login* → **Redirect URL**, exactly:
+     ```
+     {PUBLIC_BASE_URL}/api/v1/oauth/instagram/callback
+     ```
+     Meta only accepts `https://` redirect URLs. Locally, put PostPilot behind a tunnel (for example
+     `cloudflared tunnel --url http://localhost:8000`) and set `PUBLIC_BASE_URL` to the tunnel URL.
+3. **Roles.** While the app is in *Development* mode only people with a role on the app can connect.
+   *App roles → Roles → Add people → Instagram tester*, then accept the invite in the Instagram app
+   (Settings → Website permissions → Tester invites). For your own accounts that is all you need;
+   App Review is only required to let other people's accounts connect.
+4. **Keys** in `.env`:
+   ```
+   INSTAGRAM_APP_ID=...
+   INSTAGRAM_APP_SECRET=...
+   ```
+   Then `docker compose up -d`.
+5. **Media must be reachable by Instagram.** Instagram downloads images from a URL. Use S3/R2
+   (`STORAGE_BACKEND=s3`, see Media storage) or run PostPilot at a public `PUBLIC_BASE_URL`. Reels
+   work without it (they go up by resumable upload). `INSTAGRAM_UPLOAD_MODE=auto|url|resumable`
+   overrides the choice for videos.
+6. **Connect.** **Accounts → Instagram → Connect** and allow access. Tick *first comment* to also
+   request `instagram_business_manage_comments`. The account arrives in **dry-run**; switch it to
+   live as in "Going live".
+
+## TikTok
+
+Coming in the next stage; until then use a demo account.
 
 ## Troubleshooting
 

@@ -42,6 +42,11 @@ PLATFORM_SCOPES: dict[str, dict[str, list[str]]] = {
         ],
         "first_comment": ["https://www.googleapis.com/auth/youtube.force-ssl"],
     },
+    "instagram": {
+        "base": ["instagram_business_basic", "instagram_business_content_publish"],
+        "first_comment": ["instagram_business_manage_comments"],
+        "analytics": ["instagram_business_manage_insights"],
+    },
 }
 
 
@@ -285,8 +290,14 @@ def token_set(acct: SocialAccount) -> TokenSet:
     )
 
 
+def _margin(adapter: PlatformAdapter) -> timedelta:
+    m = getattr(adapter, "refresh_margin", None)
+    return m if isinstance(m, timedelta) else REFRESH_MARGIN
+
+
 def tokens_for(db: Session, acct: SocialAccount, adapter: PlatformAdapter) -> TokenSet:
-    """Current tokens, refreshed first if they expire within 5 minutes.
+    """Current tokens, refreshed first if they expire within the adapter's refresh margin
+    (5 minutes by default; days for Instagram's 60-day self-refreshing tokens).
 
     AuthError from the refresh marks the account `needs_reauth` and is re-raised.
     """
@@ -294,12 +305,13 @@ def tokens_for(db: Session, acct: SocialAccount, adapter: PlatformAdapter) -> To
         return TokenSet(access_token="demo")  # noqa: S106 - placeholder for dry-run accounts
     tokens = token_set(acct)
     exp = acct.access_expires_at
-    if exp is None or exp - REFRESH_MARGIN > utcnow():
+    margin = _margin(adapter)
+    if exp is None or exp - margin > utcnow():
         return tokens
     if not db.bind or db.bind.dialect.name == "postgresql":  # serialize refreshes per account
         db.execute(select(SocialAccount.id).where(SocialAccount.id == acct.id).with_for_update())
         db.refresh(acct)
-        if acct.access_expires_at and acct.access_expires_at - REFRESH_MARGIN > utcnow():
+        if acct.access_expires_at and acct.access_expires_at - margin > utcnow():
             db.commit()
             return token_set(acct)
     try:
@@ -311,6 +323,39 @@ def tokens_for(db: Session, acct: SocialAccount, adapter: PlatformAdapter) -> To
     db.commit()
     log.info("account.token_refreshed", account_id=str(acct.id), platform=acct.platform)
     return token_set(acct)
+
+
+def refresh_due(db: Session) -> dict[str, int]:
+    """Refresh tokens that expire within their adapter's margin, even with nothing to post.
+
+    Instagram's long-lived token dies after 60 days unless refreshed; an account that posts
+    rarely would otherwise lose it. Live, non-demo accounts only (dry-run never calls a platform).
+    """
+    registry.load_builtin()
+    out = {"checked": 0, "refreshed": 0, "failed": 0}
+    rows = db.scalars(
+        select(SocialAccount).where(
+            SocialAccount.is_demo.is_(False),
+            SocialAccount.status == AccountStatus.ACTIVE,
+            SocialAccount.access_expires_at.is_not(None),
+        )
+    ).all()
+    for acct in rows:
+        if not acct.access_token or not registry.is_registered(acct.platform):
+            continue
+        adapter = registry.get_adapter(acct.platform, dry_run=False)
+        exp = acct.access_expires_at
+        out["checked"] += 1
+        if exp is None or exp - _margin(adapter) > utcnow():
+            continue
+        try:
+            tokens_for(db, acct, adapter)
+            out["refreshed"] += 1
+        except Exception as exc:  # one account's failure mustn't stop the rest
+            db.rollback()
+            out["failed"] += 1
+            log.warning("account.refresh_failed", account_id=str(acct.id), error=str(exc)[:200])
+    return out
 
 
 def mark_needs_reauth(db: Session, acct: SocialAccount, reason: str) -> None:

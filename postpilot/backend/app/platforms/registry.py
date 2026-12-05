@@ -20,10 +20,17 @@ def load_builtin() -> None:
     global _loaded
     if _loaded:
         return
+    from app.platforms.instagram import InstagramAdapter
     from app.platforms.youtube import YouTubeAdapter
 
     register(Platform.YOUTUBE, YouTubeAdapter)
+    register(Platform.INSTAGRAM, InstagramAdapter)
     _loaded = True
+
+
+def is_registered(platform: Platform | str) -> bool:
+    load_builtin()
+    return Platform(platform) in _REAL
 
 
 def get_adapter(platform: Platform | str, *, dry_run: bool) -> PlatformAdapter:

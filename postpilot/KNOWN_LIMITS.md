@@ -26,9 +26,35 @@ below.
 channels) and whatever YouTube's per-channel cap allows. In practice that's well above 3/day per
 channel.
 
-## Instagram, TikTok
+## Instagram (Reels, image posts, carousels)
 
-Added with their stages.
+- **Professional accounts only.** The Instagram API publishes to Business and Creator accounts.
+  Switching a personal account is free (Instagram app → Settings → Account type). No Facebook Page
+  is needed: PostPilot uses *Instagram API with Instagram Login*.
+- **Posting limit:** Instagram allows a fixed number of API posts per account per moving 24 hours
+  (50 at the time of writing; a carousel counts as one). PostPilot reads the live number from
+  `content_publishing_limit` before every post and **defers** when it is used up. It never tries
+  to get around it. **Maximum per day: about 50 per account**, far above the 3/day minimum.
+- **Images must be at a public URL.** Instagram downloads images itself (it has no image upload).
+  With local storage on `localhost`, image posts and carousels fail with
+  `instagram_needs_public_media`; use S3/R2 (`STORAGE_BACKEND=s3`) or a public `PUBLIC_BASE_URL`.
+  Videos without a public URL are sent by resumable upload instead, so Reels work either way.
+- **No delete through the API.** Delete posts in the Instagram app.
+- **No native scheduling.** PostPilot publishes at the slot time itself.
+- **Caption:** at most 2,200 characters, 30 hashtags and 20 @mentions (checked before posting).
+- **Carousels:** 2–10 items, images and videos mixed. Containers expire after 24 h; PostPilot
+  recreates an expired one.
+- **Tokens last 60 days** and have no refresh token. PostPilot renews them when they have under 10
+  days left, both before posting and in a background job every 6 hours, so a quiet account
+  doesn't lose access. A revoked token pauses the account until you reconnect it.
+- **Insights** (views, reach, saves, shares) need `instagram_business_manage_insights`; without it
+  only likes and comments are collected.
+- **API version** is pinned by `INSTAGRAM_API_VERSION` (default `v25.0`). Meta retires versions
+  about two years after release; bump it when they announce a deprecation.
+
+## TikTok
+
+Added with its stage.
 
 ## PostPilot itself
 
@@ -37,7 +63,9 @@ Added with their stages.
 - **Exactly-once posting.** Each step is checkpointed and reconciled with the platform before
   repeating, so a crash or retry never posts twice. Reconciliation can't fix one case: the platform
   accepted an upload but never returned its id. YouTube's resumable upload returns the id in the
-  final response, so PostPilot queries the upload session to recover it.
+  final response, so PostPilot queries the upload session to recover it. On Instagram a container
+  can be published only once and reports `PUBLISHED` afterwards, so a retry asks the container and
+  finds the new post in the account's recent media instead of publishing again.
 - **Media storage.** Local disk in dev. S3, R2 or MinIO arrive with the media stage. Instagram and
   TikTok pull media by URL, so they need public object storage.
 - **Scheduling precision.** The dispatcher runs every 30 s, so a post goes out within about a

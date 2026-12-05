@@ -20,6 +20,15 @@ def beat_heartbeat() -> None:
     _beat("worker")
 
 
+@celery_app.task(name="system.refresh_tokens")
+def refresh_tokens() -> dict[str, int]:
+    """Daily: renew tokens that would otherwise expire (Instagram's last 60 days)."""
+    from app.services.accounts import refresh_due
+
+    with get_sessionmaker()() as db:
+        return refresh_due(db)
+
+
 @worker_ready.connect
 def _on_ready(**_: object) -> None:
     _beat("worker")
