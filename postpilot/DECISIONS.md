@@ -62,6 +62,34 @@ changed here.
 - **`postpilot smoke youtube` is read-only by default.** `--upload` uploads a private clip,
   verifies it, and deletes it. It never runs against demo accounts.
 
+- **Scheduling: weekly slot templates per queue, offsets per platform.** Default queue: weekdays
+  07:30/13:00/18:30, weekends 09:30/13:30/18:30, in the workspace time zone, with TikTok +0,
+  Instagram +15, YouTube +30 minutes, so the 3/day minimum is met out of the box and platforms
+  never post in the same minute. Offsets can be set per platform or per account.
+- **DST: wall-clock times are kept.** A slot inside the spring-forward gap moves to the first valid
+  minute (02:30 → 03:00); an ambiguous fall-back time uses the first occurrence. Property-tested
+  across 8 zones.
+- **Preview, then commit in one transaction with a `batch_id`.** Planning is pure, so a preview
+  and its commit produce the same times. Undo cancels the batch's publications that haven't
+  started; published ones are kept and reported.
+- **Queued vs pinned publications.** Queue placements are recomputed when items are reordered or
+  removed (only rows not yet started and more than 2 minutes out). A manual reschedule (drag in
+  the calendar, `reschedule` action) pins the publication so recomputes leave it alone.
+- **Optimistic concurrency on reschedule.** `PATCH /publications/{id}` needs `If-Match` with the
+  ETag (`"<updated_at ms>"`); a stale edit gets 412 `edit_conflict`.
+- **Daily minimum is a coverage target, not a cap.** Hourly `schedule.coverage` counts planned +
+  published per account per local day for the next 7 days, fills short days from the backlog
+  (approved posts never scheduled to that account), then emails owners about days still short
+  and runway under 3 days. Alerts are deduped for 24 h and audited (`alert.*`).
+- **Frequency warnings never block.** Above `warn_above` (default 5/day) PostPilot warns; the
+  platforms' own limits decide the maximum.
+- **Missed slots:** queued posts more than 60 minutes late (e.g. the server was down) move to the
+  next free slot; posts pinned to an exact time still go out, marked "posted late".
+- **Quotas are reserved before publishing and settled after.** Buckets per platform scope (for
+  YouTube, the Google Cloud project; window is the Pacific day). A full bucket or a
+  `quotaExceeded` answer defers the post to the window reset without counting an attempt.
+  Dry-run skips quotas.
+
 ## Frontend
 
 - **Next.js 16.5 with `cacheComponents` and `partialPrefetching`.** All authenticated pages are
@@ -72,6 +100,10 @@ changed here.
   API (`API_INTERNAL_URL`, resolved at build time), so cookies stay first-party and no CORS is
   needed in production.
 - **Tailwind v4 via `@tailwindcss/turbopack`**, system fonts (no Google Fonts fetch at build).
+- **Calendar uses native HTML5 drag and drop** (no DnD library). Dropping on another day keeps the
+  local time of day; time math goes through `src/lib/time.ts` (`zonedToUtc`, same DST rules as
+  the backend). Pages that read the clock while rendering sit inside `<Suspense>`
+  (`cacheComponents` prerendering).
 
 ## Infra and tooling
 

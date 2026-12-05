@@ -18,6 +18,7 @@ const EMAIL = "owner@example.com";
 const PASSWORD = "e2e-password-123";
 
 test("owner signs in with 2FA, creates an agent token, connects a demo account and posts", async ({ page }) => {
+  test.setTimeout(120_000);
   await page.goto("/");
   await expect(page).toHaveURL(/\/login/);
 
@@ -70,4 +71,37 @@ test("owner signs in with 2FA, creates an agent token, connects a demo account a
   await page.getByRole("link", { name: "All posts" }).click();
   await expect(page.getByTestId("post-card").first()).toContainText("E2E Short");
   await expect(page.getByTestId("post-card").first()).toContainText("published");
+
+  // Schedule a second post three days out, drag it to a neighbouring day, then publish it (dry-run).
+  const tz = "America/Los_Angeles";
+  const dayIn = (n: number) =>
+    new Date(Date.now() + n * 86_400_000).toLocaleDateString("en-CA", { timeZone: tz });
+  const target = dayIn(3);
+  await page.goto("/compose"); // a fresh form (client navigation keeps the last one's state)
+  await page.getByLabel("Media file").setInputFiles(makeClip());
+  await expect(page.getByTestId("media-item")).toBeVisible();
+  await page.getByLabel("Title").fill("Scheduled Short");
+  await page.getByLabel("Schedule time").fill(`${target}T10:00`);
+  await page.getByRole("button", { name: "Schedule at" }).click();
+  await expect(page.getByTestId("results")).toContainText("scheduled");
+
+  await page.getByRole("link", { name: "Calendar" }).click();
+  await expect(page.getByRole("heading", { name: "Calendar" })).toBeVisible();
+  if (!(await page.getByTestId(`day-${target}`).isVisible())) {
+    await page.getByRole("button", { name: "→" }).click();
+  }
+  const from = page.getByTestId(`day-${target}`);
+  await expect(from.getByTestId("cal-item")).toContainText("10:00");
+  const to = (await page.getByTestId(`day-${dayIn(2)}`).isVisible()) ? dayIn(2) : dayIn(4);
+  await from.getByTestId("cal-item").dragTo(page.getByTestId(`day-${to}`));
+  await expect(page.getByTestId(`day-${to}`).getByTestId("cal-item")).toContainText("10:00");
+  await expect(from.getByTestId("cal-item")).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Queue" }).click();
+  await expect(page.getByTestId("runway").first()).toContainText("days");
+
+  await page.getByRole("link", { name: "Posts" }).click();
+  const card = page.getByTestId("post-card").filter({ hasText: "Scheduled Short" });
+  await card.getByRole("button", { name: "post now" }).click();
+  await expect(card).toContainText("dryrun://youtube/");
 });

@@ -40,5 +40,11 @@ Added with their stages.
   final response, so PostPilot queries the upload session to recover it.
 - **Media storage.** Local disk in dev. S3, R2 or MinIO arrive with the media stage. Instagram and
   TikTok pull media by URL, so they need public object storage.
+- **Scheduling precision.** The dispatcher runs every 30 s, so a post goes out within about a
+  minute of its slot. If PostPilot was down, queued posts more than an hour late move to the next
+  slot, and exact-time posts go out late and are marked so.
+- **Daily minimum depends on content.** PostPilot fills slots from your backlog, but it can't
+  invent posts: with an empty backlog a day stays short and you get an email (and `status` /
+  `get_schedule` show it to Claude).
 - **URL import** (`add_content` with `url`) arrives with the media stage. Until then, upload or use
   server paths under `IMPORT_ROOTS`.

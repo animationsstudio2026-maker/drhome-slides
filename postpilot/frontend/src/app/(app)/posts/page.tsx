@@ -23,19 +23,23 @@ const STATE_TONE: Record<string, "success" | "danger" | "warning" | "default"> =
 function PubRow({ p }: { p: Publication }) {
   const qc = useQueryClient();
   const act = useMutation({
-    mutationFn: (action: string) => api(`/publications/${p.id}/action`, { method: "POST", body: { action } }),
+    mutationFn: (action: string) =>
+      action === "post now"
+        ? api(`/posts/${p.post_id}/publish-now`, { method: "POST", body: { account_ids: [p.social_account_id] } })
+        : api(`/publications/${p.id}/action`, { method: "POST", body: { action } }),
     onSettled: () => qc.invalidateQueries({ queryKey: ["posts"] }),
   });
   const actions =
     p.state === "failed" ? ["retry"]
     : p.state === "paused" ? ["resume", "cancel"]
-    : ["scheduled", "retry_wait", "deferred"].includes(p.state) ? ["pause", "cancel"]
+    : ["scheduled", "retry_wait", "deferred"].includes(p.state) ? ["post now", "pause", "cancel"]
     : [];
   return (
     <li className="flex flex-wrap items-center gap-2 text-sm">
       <Badge variant="primary">{p.platform}</Badge>
       <Badge variant={STATE_TONE[p.state] ?? "default"}>{p.state}</Badge>
       {p.dry_run && <Badge>dry-run</Badge>}
+      {p.state === "scheduled" && <span className="text-muted">{new Date(p.scheduled_at).toLocaleString()}</span>}
       {p.remote_url && (
         p.remote_url.startsWith("http")
           ? <a className="text-primary underline" href={p.remote_url} target="_blank" rel="noreferrer">open</a>

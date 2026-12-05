@@ -10,6 +10,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { api, ApiError, upload, type Account, type Media, type Platform, type Post } from "@/lib/api";
 import { LIMITS, parseTags, renderCaption } from "@/lib/captions";
+import { useWorkspace } from "@/lib/hooks";
+import { zonedToUtc } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
 type Text = { title: string; caption: string; tags: string; firstComment: string };
@@ -102,6 +104,9 @@ function Results({ post, accounts }: { post: Post; accounts: Account[] }) {
             {p.state}
           </Badge>
           {p.dry_run && <Badge>dry-run</Badge>}
+          {p.state === "scheduled" && (
+            <span className="text-muted" data-testid="scheduled-at">{new Date(p.scheduled_at).toLocaleString()}</span>
+          )}
           {p.remote_url && (
             p.remote_url.startsWith("http")
               ? <a className="text-primary underline" href={p.remote_url} target="_blank" rel="noreferrer">{p.remote_url}</a>
@@ -121,6 +126,9 @@ export default function ComposePage() {
   const [texts, setTexts] = useState<Record<Platform, Text>>({ youtube: EMPTY, instagram: EMPTY, tiktok: EMPTY });
   const [picked, setPicked] = useState<Set<string> | null>(null);
   const [done, setDone] = useState<Post | null>(null);
+  const [when, setWhen] = useState("");
+  const ws = useWorkspace();
+  const tz = ws.data?.timezone ?? "UTC";
 
   const active = (accounts.data ?? []).filter((a) => a.status === "active");
   const selected = picked ?? new Set(active.map((a) => a.id));
@@ -136,7 +144,7 @@ export default function ComposePage() {
   });
 
   const submit = useMutation({
-    mutationFn: async (now: boolean) => {
+    mutationFn: async (action: "now" | "queue" | "at" | "draft") => {
       const variants = Object.fromEntries(
         platforms.map((p) => {
           const t = texts[p];
@@ -152,15 +160,27 @@ export default function ComposePage() {
         method: "POST",
         body: { media_ids: media.map((m) => m.id), variants, title_internal: texts.youtube.title || null },
       });
-      if (!now) return post;
-      return api<Post>(`/posts/${post.id}/publish-now`, {
+      if (action === "draft") return post;
+      if (action === "now") {
+        return api<Post>(`/posts/${post.id}/publish-now`, {
+          method: "POST",
+          body: { account_ids: [...selected] },
+        });
+      }
+      const [day, time] = when.split("T");
+      await api("/schedule", {
         method: "POST",
-        body: { account_ids: [...selected] },
+        body:
+          action === "queue"
+            ? { post_ids: [post.id], mode: "queue", account_ids: [...selected] }
+            : { post_ids: [post.id], mode: "at", at: zonedToUtc(day, time, tz).toISOString(), account_ids: [...selected] },
       });
+      return api<Post>(`/posts/${post.id}`);
     },
     onSuccess: (post) => {
       setDone(post);
       qc.invalidateQueries({ queryKey: ["posts"] });
+      qc.invalidateQueries({ queryKey: ["calendar"] });
     },
   });
 
@@ -252,7 +272,9 @@ export default function ComposePage() {
       {done ? (
         <Card>
           <CardHeader>
-            <CardTitle>{done.publications.length ? "Sent" : "Saved"}</CardTitle>
+            <CardTitle>
+              {!done.publications.length ? "Saved" : done.publications.every((p) => p.state === "scheduled") ? "Scheduled" : "Sent"}
+            </CardTitle>
             <CardDescription>Post status: {done.status}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
@@ -264,16 +286,38 @@ export default function ComposePage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
-            onClick={() => submit.mutate(true)}
+            onClick={() => submit.mutate("queue")}
+            disabled={!media.length || !selected.size || submit.isPending}
+          >
+            Add to queue
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => submit.mutate("now")}
             disabled={!media.length || !selected.size || submit.isPending}
           >
             Post now
           </Button>
-          <Button variant="secondary" onClick={() => submit.mutate(false)} disabled={!media.length || submit.isPending}>
+          <Input
+            type="datetime-local"
+            aria-label="Schedule time"
+            className="w-56"
+            value={when}
+            onChange={(e) => setWhen(e.target.value)}
+          />
+          <Button
+            variant="secondary"
+            onClick={() => submit.mutate("at")}
+            disabled={!media.length || !selected.size || !when || submit.isPending}
+          >
+            Schedule at
+          </Button>
+          <Button variant="ghost" onClick={() => submit.mutate("draft")} disabled={!media.length || submit.isPending}>
             Save draft
           </Button>
+          <span className="text-xs text-muted">Times are {tz}.</span>
         </div>
       )}
     </div>

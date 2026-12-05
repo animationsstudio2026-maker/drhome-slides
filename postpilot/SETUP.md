@@ -39,6 +39,9 @@ Open http://localhost:3000, sign in and set up 2FA (any authenticator app). Then
 - **Accounts** → *Add demo* on YouTube (demo accounts simulate posting).
 - **Compose** → upload a vertical clip, write the title, click **Post now**.
 - **Posts** shows the result with a `dryrun://` link; **Audit log** shows every step.
+- **Add demo** on Instagram and TikTok too, then in **Compose** use **Add to queue**. The default
+  queue posts 3 times a day per platform; **Calendar** shows the week (drag a post to move it),
+  **Queue** edits the time slots and shows how many days of content you have lined up.
 
 Services: web `:3000`, API `:8000` (docs at `/docs`), Mailpit `:8025` (emails), MinIO console `:9001`.
 
