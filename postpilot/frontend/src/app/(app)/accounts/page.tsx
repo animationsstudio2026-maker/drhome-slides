@@ -9,11 +9,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Select } from "@/components/ui/input";
 import { api, ApiError, type Account, type ConnectResult, type Platform } from "@/lib/api";
+import { TikTokSettings } from "./tiktok-settings";
 
 const PLATFORMS: { id: Platform; name: string; note: string }[] = [
   { id: "youtube", name: "YouTube Shorts", note: "Google OAuth. 100 uploads/day per Google Cloud project." },
   { id: "instagram", name: "Instagram", note: "Business or Creator account (no Facebook Page needed)." },
-  { id: "tiktok", name: "TikTok", note: "Content Posting API. Private-only until the app passes audit." },
+  { id: "tiktok", name: "TikTok", note: "Content Posting API. Posts are private until TikTok audits your app; Inbox mode sends drafts." },
 ];
 
 const ERRORS: Record<string, string> = {
@@ -134,6 +135,7 @@ function AccountRow({ a }: { a: Account }) {
           Disconnect
         </Button>
       </div>
+      {a.platform === "tiktok" && <TikTokSettings a={a} />}
       {err && <Alert tone="danger">{errText(err)}</Alert>}
     </li>
   );

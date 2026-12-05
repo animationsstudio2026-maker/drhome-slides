@@ -172,7 +172,32 @@ account; free).
 
 ## TikTok
 
-Coming in the next stage; until then use a demo account.
+1. **Developer account and app.** https://developers.tiktok.com/ → *Manage apps → Connect an app*.
+   Fill in the app name, icon, category, description, terms and privacy URLs (your PostPilot URL is
+   fine).
+2. **Products:** add **Login Kit** and **Content Posting API**. In Content Posting API turn on
+   **Direct Post**.
+3. **Scopes:** `user.info.basic`, `user.info.profile`, `video.publish`, `video.upload`, and
+   `video.list` if you want views and likes.
+4. **Redirect URI** (Login Kit → Web), exactly:
+   ```
+   {PUBLIC_BASE_URL}/api/v1/oauth/tiktok/callback
+   ```
+   TikTok requires `https`; locally use a tunnel as for Instagram.
+5. **Keys** in `.env`, then `docker compose up -d`:
+   ```
+   TIKTOK_CLIENT_KEY=...
+   TIKTOK_CLIENT_SECRET=...
+   ```
+6. **Sandbox / review.** Add your TikTok account as a *target user* in the app's Sandbox, or submit
+   the app for review. Until TikTok audits the app for Direct Post, posts are **Only me**; see
+   `KNOWN_LIMITS.md` for Inbox mode, which posts publicly with one tap in the app.
+7. **Connect.** **Accounts → TikTok → Connect**. Then open **TikTok settings** on the account,
+   pick who can view your posts, the interaction switches and the disclosure, and agree to the
+   Music Usage Confirmation. PostPilot posts only after this.
+8. **Photo posts (optional).** TikTok pulls photos by URL from a verified domain: verify your media
+   domain (for example your R2 custom domain) under *URL properties* in the developer portal and use
+   S3/R2 storage. `TIKTOK_VIDEO_SOURCE=url` makes videos go by URL too; the default uploads them.
 
 ## Troubleshooting
 

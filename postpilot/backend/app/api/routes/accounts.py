@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import uuid
+from typing import Any
 from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, Query, Request, Response
@@ -89,11 +90,23 @@ def update_account(
 ) -> AccountOut:
     acct = svc.get_account(db, ctx.workspace.id, account_id)
     changes = body.model_dump(exclude_unset=True, exclude_none=True)
+    if "tiktok_settings" in changes:
+        changes["tiktok_settings"]["set_by"] = str(ctx.user.id)
     if "timezone" in changes:
         from app.services.workspaces import validate_timezone
 
         validate_timezone(changes["timezone"])
     return AccountOut.of(svc.update_account(db, acct, changes, ctx.actor))
+
+
+@router.get("/accounts/{account_id}/creator-info")
+def creator_info(
+    account_id: uuid.UUID,
+    ctx: WorkspaceContext = Depends(require(Perm.ACCOUNTS_READ)),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """TikTok's live creator info (privacy options, disabled interactions, max length)."""
+    return svc.creator_info(db, svc.get_account(db, ctx.workspace.id, account_id))
 
 
 @router.delete("/accounts/{account_id}", status_code=204)

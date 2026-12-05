@@ -132,6 +132,24 @@ changed here.
 - **Instagram videos: URL when public, upload otherwise.** Video containers use `video_url` when
   the storage URL is public (S3/R2), else `upload_type=resumable` to rupload.facebook.com with the
   local file. Images have no upload option, so they need public storage.
+- **TikTok settings live on the account, chosen by the user.** TikTok's Direct Post guidelines
+  forbid defaults for privacy and interactions. Since posts go out unattended from a queue, the user
+  picks them once per account in a form that shows the live `creator_info` (privacy options,
+  disabled interactions) with the commercial-content disclosure and Music Usage consent; a post's
+  own `options` override them. No choice → `tiktok_settings_required`, never a silent default.
+- **TikTok checks `creator_info` before each post** (privacy option still offered, max length) and
+  maps `spam_risk_too_many_posts` / `reached_active_user_cap` / `rate_limit_exceeded` to
+  deferrals.
+- **TikTok videos upload from the server in chunks** (FILE_UPLOAD) by default, so no verified
+  domain is needed. Resume asks TikTok for `uploaded_bytes` before sending anything, and an upload
+  that finished is never re-initialised, so a crash between the last chunk and the checkpoint can't
+  post twice. A stale upload URL (>55 min) with an incomplete upload starts a fresh init; the old
+  one can't publish because it never completed.
+- **TikTok remote id:** the `publish_id` until moderation exposes the public video id; verification
+  then swaps in the public id and URL (`Verification.raw["remote_id"]`).
+- **Background token refresh renews only what would die:** long-lived access tokens inside their
+  adapter's margin (Instagram) and refresh tokens within 30 days of expiry (TikTok's rotate). Short
+  access tokens are refreshed on demand before a post.
 
 ## Frontend
 

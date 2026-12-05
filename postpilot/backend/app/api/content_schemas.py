@@ -57,8 +57,26 @@ class ConnectOut(BaseModel):
     account: AccountOut | None = None
 
 
+class TikTokSettings(BaseModel):
+    """What TikTok requires the user to choose for Direct Post (no defaults allowed)."""
+
+    privacy_level: Literal[
+        "PUBLIC_TO_EVERYONE", "MUTUAL_FOLLOW_FRIENDS", "FOLLOWER_OF_CREATOR", "SELF_ONLY"
+    ]
+    allow_comment: bool = False
+    allow_duet: bool = False
+    allow_stitch: bool = False
+    disclose_commercial: bool = False
+    brand_organic: bool = False  # "Your brand": promotional content
+    brand_content: bool = False  # "Branded content": paid partnership
+    ai_generated: bool = False
+    auto_add_music: bool = True  # photo posts
+    music_consent: bool = Field(description="Agreed to TikTok's Music Usage Confirmation")
+
+
 class AccountPatch(BaseModel):
     mode: Literal["dry_run", "live", "inbox"] | None = None
+    tiktok_settings: TikTokSettings | None = None
     paused: bool | None = None
     timezone: str | None = None
     daily_minimum: int | None = Field(default=None, ge=0, le=100)

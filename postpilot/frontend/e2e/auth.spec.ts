@@ -104,4 +104,17 @@ test("owner signs in with 2FA, creates an agent token, connects a demo account a
   const card = page.getByTestId("post-card").filter({ hasText: "Scheduled Short" });
   await card.getByRole("button", { name: "post now" }).click();
   await expect(card).toContainText("dryrun://youtube/");
+
+  // TikTok: TikTok's posting rules need the user's own choices (no default privacy).
+  await page.getByRole("link", { name: "Accounts" }).click();
+  await page.getByRole("button", { name: "Add demo" }).nth(2).click();
+  const tt = page.getByTestId("tiktok-settings");
+  await expect(tt).toContainText("Posting as");
+  const save = tt.getByRole("button", { name: "Save TikTok settings" });
+  await expect(save).toBeDisabled();
+  await tt.getByLabel("Who can view your posts").selectOption("SELF_ONLY");
+  await tt.getByLabel("Allow comments").check();
+  await tt.getByRole("checkbox", { name: /Music Usage Confirmation/ }).check();
+  await save.click();
+  await expect(page.getByTestId("account-tiktok")).toContainText("TikTok posts: Only me");
 });

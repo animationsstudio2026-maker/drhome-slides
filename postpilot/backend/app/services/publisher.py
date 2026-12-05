@@ -395,7 +395,14 @@ def _prepare(
         publication_id=str(pub.id),
         idempotency_key=pub.idempotency_key,
         tokens=tokens,
-        account=AccountInfo(external_id=acct.external_id, handle=acct.handle),
+        account=AccountInfo(
+            external_id=acct.external_id,
+            handle=acct.handle,
+            meta={
+                "mode": acct.mode,
+                "post_settings": (acct.platform_meta or {}).get("post_settings") or {},
+            },
+        ),
         media=_media_refs(prepared),
         title=(variant.title if variant else None) or post.title_internal,
         caption=posts.render_caption(variant.caption, variant.hashtags) if variant else "",
@@ -464,6 +471,8 @@ def _after_publish(
     assert pub.remote_id
     try:
         v = adapter.verify(ctx, pub.remote_id)
+        if v.raw.get("remote_id") and v.raw["remote_id"] != pub.remote_id:
+            pub.remote_id = str(v.raw["remote_id"])  # TikTok: public post id after moderation
         if v.url:
             pub.remote_url = v.url
         if v.live:

@@ -229,6 +229,10 @@ def list_accounts(ctx: OpCtx) -> dict[str, Any]:
             row["review"] = a.platform_meta["api_audit"]
         if a.status_reason:
             row["why"] = a.status_reason[:120]
+        if a.platform == "tiktok" and a.mode != "inbox":
+            ps = (a.platform_meta or {}).get("post_settings")
+            # TikTok needs the user's own privacy choice; without it live posts fail.
+            row["tiktok"] = ps["privacy_level"] if ps else "settings_needed_in_web_ui"
         out.append(row)
     hint = None
     if not out:

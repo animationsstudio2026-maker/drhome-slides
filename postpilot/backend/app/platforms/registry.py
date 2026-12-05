@@ -21,10 +21,12 @@ def load_builtin() -> None:
     if _loaded:
         return
     from app.platforms.instagram import InstagramAdapter
+    from app.platforms.tiktok import TikTokAdapter
     from app.platforms.youtube import YouTubeAdapter
 
     register(Platform.YOUTUBE, YouTubeAdapter)
     register(Platform.INSTAGRAM, InstagramAdapter)
+    register(Platform.TIKTOK, TikTokAdapter)
     _loaded = True
 
 

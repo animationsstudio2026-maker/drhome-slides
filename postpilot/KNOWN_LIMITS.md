@@ -54,7 +54,28 @@ channel.
 
 ## TikTok
 
-Added with its stage.
+- **Private until TikTok audits your app.** Apps that haven't passed TikTok's Direct Post audit can
+  only post as **Only me**, and only 5 accounts per day can post through them. Your own account is
+  one, so this is fine for you; apply for the audit (free) when you want public posts. Until then,
+  **Inbox mode** is the alternative: PostPilot uploads the video as a draft to your TikTok inbox and
+  you tap Post in the app (one tap per post, but posts are public).
+- **Daily cap:** TikTok limits API posts per creator account per day (about **15**; the number is
+  TikTok's and shared by every app posting to the account). PostPilot defers the post 4 hours when
+  TikTok says the cap is reached, and never retries around it. **Maximum per day: about 15**, well
+  above the 3/day minimum.
+- **Your choices are required.** TikTok forbids default privacy settings: choose who can view,
+  whether comments/Duet/Stitch are allowed, commercial-content disclosure, and agree to TikTok's
+  Music Usage Confirmation (Accounts → TikTok settings). Without them live posts fail with
+  `tiktok_settings_required`. Inbox drafts don't need them; you choose in the app.
+- **Photo posts and URL video uploads pull from a verified domain.** Photo posts (up to 35) need
+  public media storage on a domain verified in the TikTok developer portal. Videos are uploaded in
+  chunks from the server, so they work everywhere.
+- **No delete and no comments through the API.** First comments are skipped on TikTok.
+- **Moderation delay.** A post can take minutes to become public; PostPilot keeps checking and
+  fills in the link when TikTok publishes the video id. "Only me" posts have no public link.
+- **Tokens:** access tokens last 24 h and are refreshed before posting; refresh tokens last a year
+  and rotate on every refresh. A background job renews one that is near its end.
+- **Metrics** (views, likes, comments, shares) need the `video.list` scope.
 
 ## PostPilot itself
 

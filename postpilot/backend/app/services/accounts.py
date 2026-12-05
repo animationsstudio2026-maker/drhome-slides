@@ -26,7 +26,14 @@ from app.db.models import (
     Workspace,
 )
 from app.platforms import registry
-from app.platforms.base import AccountInfo, AuthError, Platform, PlatformAdapter, TokenSet
+from app.platforms.base import (
+    AccountInfo,
+    AuthError,
+    Platform,
+    PlatformAdapter,
+    PlatformError,
+    TokenSet,
+)
 from app.services import audit
 
 log = get_logger(__name__)
@@ -46,6 +53,10 @@ PLATFORM_SCOPES: dict[str, dict[str, list[str]]] = {
         "base": ["instagram_business_basic", "instagram_business_content_publish"],
         "first_comment": ["instagram_business_manage_comments"],
         "analytics": ["instagram_business_manage_insights"],
+    },
+    "tiktok": {
+        "base": ["user.info.basic", "user.info.profile", "video.publish", "video.upload"],
+        "analytics": ["video.list"],
     },
 }
 
@@ -337,7 +348,6 @@ def refresh_due(db: Session) -> dict[str, int]:
         select(SocialAccount).where(
             SocialAccount.is_demo.is_(False),
             SocialAccount.status == AccountStatus.ACTIVE,
-            SocialAccount.access_expires_at.is_not(None),
         )
     ).all()
     for acct in rows:
@@ -346,7 +356,15 @@ def refresh_due(db: Session) -> dict[str, int]:
         adapter = registry.get_adapter(acct.platform, dry_run=False)
         exp = acct.access_expires_at
         out["checked"] += 1
-        if exp is None or exp - _margin(adapter) > utcnow():
+        now = utcnow()
+        # Short-lived access tokens (Google 1 h, TikTok 24 h) refresh on demand before a post;
+        # here we only renew what would otherwise die: long-lived tokens near their end
+        # (Instagram) and refresh tokens near theirs (TikTok's rotate on every refresh).
+        own_margin = getattr(adapter, "refresh_margin", None)
+        access_due = own_margin is not None and exp is not None and exp - own_margin <= now
+        rexp = acct.refresh_expires_at
+        refresh_due_soon = rexp is not None and rexp - timedelta(days=30) <= now
+        if not (access_due or refresh_due_soon):
             continue
         try:
             tokens_for(db, acct, adapter)
@@ -426,7 +444,7 @@ def get_account(db: Session, ws_id: uuid.UUID, account_id: uuid.UUID | str) -> S
 def update_account(
     db: Session, acct: SocialAccount, changes: dict[str, Any], actor: audit.Actor
 ) -> SocialAccount:
-    before = {k: getattr(acct, k) for k in changes if k != "paused"}
+    before = {k: getattr(acct, k) for k in changes if k not in ("paused", "tiktok_settings")}
     if "mode" in changes:
         mode = AccountMode(changes["mode"])
         if mode == AccountMode.LIVE and acct.is_demo:
@@ -438,6 +456,22 @@ def update_account(
             )
         if mode == AccountMode.INBOX and acct.platform != "tiktok":
             raise Problem(400, "inbox_mode_tiktok_only", "Inbox mode exists only for TikTok")
+    if "tiktok_settings" in changes:
+        if acct.platform != "tiktok":
+            raise Problem(400, "tiktok_only", "TikTok settings apply to TikTok accounts only")
+        st = dict(changes.pop("tiktok_settings"))
+        if not st.get("music_consent"):
+            raise Problem(
+                400,
+                "music_consent_required",
+                "Agree to TikTok's Music Usage Confirmation to post",
+                hint="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en",
+            )
+        if st.get("brand_content") and st.get("privacy_level") == "SELF_ONLY":
+            raise Problem(400, "tiktok_branded_private", "Branded content can't be private")
+        st["set_at"] = utcnow().isoformat()
+        before["post_settings"] = (acct.platform_meta or {}).get("post_settings")
+        changes["platform_meta"] = {**(acct.platform_meta or {}), "post_settings": st}
     if "paused" in changes:
         paused = bool(changes.pop("paused"))
         before["status"] = acct.status
@@ -460,6 +494,39 @@ def update_account(
     )
     db.commit()
     return acct
+
+
+DEMO_CREATOR = {
+    "creator_username": "demo",
+    "creator_nickname": "Demo creator",
+    "creator_avatar_url": None,
+    "privacy_level_options": [
+        "PUBLIC_TO_EVERYONE",
+        "MUTUAL_FOLLOW_FRIENDS",
+        "FOLLOWER_OF_CREATOR",
+        "SELF_ONLY",
+    ],
+    "comment_disabled": False,
+    "duet_disabled": False,
+    "stitch_disabled": False,
+    "max_video_post_duration_sec": 600,
+}
+
+
+def creator_info(db: Session, acct: SocialAccount) -> dict[str, Any]:
+    """Live TikTok creator info for the posting-settings UI (a sample for demo accounts)."""
+    if acct.platform != "tiktok":
+        raise Problem(400, "tiktok_only", "Creator info exists only for TikTok accounts")
+    if acct.is_demo or not acct.access_token:
+        return {**DEMO_CREATOR, "creator_username": acct.handle, "demo": True}
+    adapter = real_adapter("tiktok")
+    try:
+        info: dict[str, Any] = adapter.creator_info(  # type: ignore[attr-defined]
+            tokens_for(db, acct, adapter)
+        )
+    except PlatformError as exc:
+        raise Problem(502, exc.code or "tiktok_error", str(exc)) from None
+    return info
 
 
 def disconnect(db: Session, acct: SocialAccount, actor: audit.Actor) -> None:

@@ -99,6 +99,10 @@ class Settings(BaseSettings):
     instagram_max_wait_s: float = 300.0
     tiktok_client_key: str | None = None
     tiktok_client_secret: str | None = None
+    tiktok_chunk_size_mb: int = 10  # 5-64 MB
+    tiktok_video_source: str = "file"  # file (chunked upload) | url (needs a verified domain)
+    tiktok_poll_interval_s: float = 5.0
+    tiktok_max_wait_s: float = 300.0
 
     # --- AI ---
     anthropic_api_key: str | None = None
