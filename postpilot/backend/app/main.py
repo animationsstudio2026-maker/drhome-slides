@@ -17,9 +17,11 @@ from app.api.routes import (
     analytics,
     audit,
     auth,
+    automation,
     health,
     imports,
     media,
+    oauth_provider,
     posts,
     schedule,
     system,
@@ -117,6 +119,7 @@ def create_app(*, limiter: RateLimiter | None = None) -> FastAPI:
 
     install_error_handlers(app)
     app.include_router(health.router)
+    app.include_router(oauth_provider.public)
     for r in (
         auth.router,
         workspaces.router,
@@ -129,6 +132,8 @@ def create_app(*, limiter: RateLimiter | None = None) -> FastAPI:
         schedule.router,
         imports.router,
         analytics.router,
+        automation.router,
+        oauth_provider.api,
     ):
         app.include_router(r, prefix=API_PREFIX)
     app.state.mcp = mcp_server.mount(app)

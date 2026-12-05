@@ -7,7 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input, Label, Textarea } from "@/components/ui/input";
+import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { api, ApiError, upload, type Account, type Media, type Platform, type Post } from "@/lib/api";
 import { LIMITS, parseTags, renderCaption } from "@/lib/captions";
 import { useWorkspace } from "@/lib/hooks";
@@ -89,6 +89,98 @@ function PlatformText({
           />
         </div>
       )}
+    </div>
+  );
+}
+
+type Template = { id: string; name: string; platform: Platform | null; body: string; first_comment: string | null };
+type Group = { id: string; name: string; tags: string[] };
+type AiCaption = { title?: string; caption: string; hashtags: string[]; first_comment?: string };
+
+function TextHelpers({
+  media,
+  platforms,
+  texts,
+  setTexts,
+}: {
+  media: Media[];
+  platforms: Platform[];
+  texts: Record<Platform, Text>;
+  setTexts: (t: Record<Platform, Text>) => void;
+}) {
+  const aiStatus = useQuery({ queryKey: ["ai-status"], queryFn: () => api<{ configured: boolean }>("/ai/status") });
+  const templates = useQuery({ queryKey: ["templates"], queryFn: () => api<Template[]>("/caption-templates") });
+  const groups = useQuery({ queryKey: ["hashtag-groups"], queryFn: () => api<Group[]>("/hashtag-groups") });
+  const [hint, setHint] = useState("");
+  const writeAi = useMutation({
+    mutationFn: () =>
+      api<{ captions: Partial<Record<Platform, AiCaption>> }>("/ai/captions", {
+        method: "POST",
+        body: { media_ids: media.map((m) => m.id), title: texts.youtube.title || null, platforms, instructions: hint || null },
+      }),
+    onSuccess: (r) => {
+      const next = { ...texts };
+      for (const p of platforms) {
+        const c = r.captions[p];
+        if (c) next[p] = { title: c.title ?? next[p].title, caption: c.caption, tags: c.hashtags.map((t) => `#${t}`).join(" "), firstComment: c.first_comment ?? "" };
+      }
+      setTexts(next);
+    },
+  });
+  const applyTemplate = (id: string) => {
+    const t = templates.data?.find((x) => x.id === id);
+    if (!t) return;
+    const next = { ...texts };
+    for (const p of platforms) {
+      if (t.platform && t.platform !== p) continue;
+      const caption = t.body.replace("{title}", texts.youtube.title).replace("{hashtags}", "");
+      next[p] = { ...next[p], caption: caption.trim(), firstComment: t.first_comment ?? next[p].firstComment };
+    }
+    setTexts(next);
+  };
+  const addGroup = (id: string) => {
+    const g = groups.data?.find((x) => x.id === id);
+    if (!g) return;
+    const next = { ...texts };
+    for (const p of platforms) {
+      const have = new Set(parseTags(next[p].tags).map((t) => t.toLowerCase()));
+      const add = g.tags.filter((t) => !have.has(t.toLowerCase())).map((t) => `#${t}`);
+      next[p] = { ...next[p], tags: [next[p].tags, ...add].filter(Boolean).join(" ") };
+    }
+    setTexts(next);
+  };
+  return (
+    <div className="flex flex-wrap items-end gap-3 text-sm" data-testid="text-helpers">
+      {aiStatus.data?.configured && (
+        <>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="ai-hint">AI instructions (optional)</Label>
+            <Input id="ai-hint" className="w-64" value={hint} onChange={(e) => setHint(e.target.value)} placeholder="e.g. mention the free guide" />
+          </div>
+          <Button size="sm" variant="secondary" disabled={!media.length || writeAi.isPending} onClick={() => writeAi.mutate()}>
+            {writeAi.isPending ? "Writing…" : "Write with AI"}
+          </Button>
+        </>
+      )}
+      {!!templates.data?.length && (
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="tpl">Template</Label>
+          <Select id="tpl" className="w-44" value="" onChange={(e) => applyTemplate(e.target.value)}>
+            <option value="">Insert template…</option>
+            {templates.data.map((t) => <option key={t.id} value={t.id}>{t.name}{t.platform ? ` (${t.platform})` : ""}</option>)}
+          </Select>
+        </div>
+      )}
+      {!!groups.data?.length && (
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="hg">Hashtag group</Label>
+          <Select id="hg" className="w-44" value="" onChange={(e) => addGroup(e.target.value)}>
+            <option value="">Add hashtags…</option>
+            {groups.data.map((g) => <option key={g.id} value={g.id}>{g.name} ({g.tags.length})</option>)}
+          </Select>
+        </div>
+      )}
+      {writeAi.error && <Alert tone="danger">{errText(writeAi.error)}</Alert>}
     </div>
   );
 }
@@ -308,10 +400,13 @@ export default function ComposePage() {
           <CardTitle>3. Text per platform</CardTitle>
           <CardDescription>Counters include the hashtags as they will be sent.</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-3 lg:grid-cols-3">
+        <CardContent className="flex flex-col gap-3">
+          <TextHelpers media={media} platforms={platforms} texts={texts} setTexts={setTexts} />
+          <div className="grid gap-3 lg:grid-cols-3">
           {platforms.map((p) => (
             <PlatformText key={p} platform={p} value={texts[p]} onChange={(t) => setTexts({ ...texts, [p]: t })} />
           ))}
+          </div>
         </CardContent>
       </Card>
 

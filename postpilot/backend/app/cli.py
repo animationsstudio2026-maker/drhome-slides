@@ -343,6 +343,49 @@ def queue_cmd(
         emit(ops.set_queue(oc, name, slot or None, None, None, minimum, None, paused))
 
 
+@app.command("captions")
+def captions_cmd(
+    post: str,
+    auto: bool = typer.Option(False, "--auto", help="AI captions from the media"),
+    instructions: str | None = typer.Option(None, "--instructions"),
+    caption: str | None = typer.Option(None, "--caption", help="Same caption for every platform"),
+    title: str | None = typer.Option(None, "--title", help="YouTube title"),
+    as_email: str | None = AS,
+) -> None:
+    """Write a post's captions yourself, or --auto to let the server's AI do it."""
+    caps: dict[str, dict[str, Any]] | None = None
+    if caption is not None or title is not None:
+        caps = {p: {"caption": caption or ""} for p in ("youtube", "instagram", "tiktok")}
+        if title:
+            caps["youtube"]["title"] = title
+    with op_ctx(as_email) as oc:
+        emit(ops.write_captions(oc, post, caps, auto, instructions))
+
+
+@app.command("find")
+def find_cmd(
+    text: str | None = typer.Argument(None),
+    status: str | None = typer.Option(None, "--status"),
+    tag: str | None = typer.Option(None, "--tag"),
+    limit: int = typer.Option(20, "--limit"),
+    as_email: str | None = AS,
+) -> None:
+    """Search posts."""
+    with op_ctx(as_email) as oc:
+        emit(ops.find(oc, text, status, tag, None, limit))
+
+
+@app.command("audit")
+def audit_cmd(
+    action: str | None = typer.Option(None, "--action"),
+    limit: int = typer.Option(30, "--limit"),
+    as_email: str | None = AS,
+) -> None:
+    """Recent audit-log entries."""
+    with op_ctx(as_email) as oc:
+        emit(ops.audit_log(oc, action, None, limit))
+
+
 @app.command("analytics")
 def analytics_cmd(
     days: int = typer.Option(28, "--days"),

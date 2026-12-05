@@ -1,6 +1,7 @@
 """Exception alerts: email the workspace owners, once per dedupe key per day, and audit it.
 
-Stage 8 adds Slack/Discord/webhook channels; callers don't change.
+Every alert also fans out to the workspace's notification channels (Slack, Discord, email,
+signed webhooks) that subscribe to its event.
 """
 
 from __future__ import annotations
@@ -59,6 +60,9 @@ def alert(
             send_email(to, f"[PostPilot] {subject}", f"{body}\n\n{link}\n")
         except Exception as exc:  # an email outage must never break publishing
             log.warning("alert.email_failed", to=to, error=str(exc))
+    from app.services import notify
+
+    notify.fanout(db, ws, event, subject, body, {"dedupe": dedupe} if dedupe else None)
     audit.record(
         db,
         audit.Actor.system("alerts"),

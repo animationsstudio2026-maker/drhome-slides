@@ -42,6 +42,13 @@ days fill themselves from proven posts."""
 TOKEN_STATE_KEY = "pp_token_id"  # noqa: S105 - a dict key, not a secret
 
 
+def _www_authenticate() -> bytes:
+    from app.services.oauth_provider import issuer
+
+    meta = f"{issuer()}/.well-known/oauth-protected-resource"
+    return f'Bearer realm="postpilot", resource_metadata="{meta}"'.encode()
+
+
 class BearerAuth:
     """ASGI wrapper: only valid, unrevoked PostPilot tokens reach the MCP app."""
 
@@ -68,7 +75,8 @@ class BearerAuth:
             body = json.dumps(
                 {
                     "error": "unauthorized",
-                    "hint": "Send 'Authorization: Bearer pp_...' (agent token from Settings).",
+                    "hint": "Send 'Authorization: Bearer pp_...' (agent token from Settings) "
+                    "or connect through OAuth (claude.ai custom connector).",
                 }
             ).encode()
             await send(
@@ -77,7 +85,7 @@ class BearerAuth:
                     "status": 401,
                     "headers": [
                         (b"content-type", b"application/json"),
-                        (b"www-authenticate", b'Bearer realm="postpilot"'),
+                        (b"www-authenticate", _www_authenticate()),
                     ],
                 }
             )
@@ -175,17 +183,22 @@ def build_server() -> MCPServer:
         ctx: Context,
         post: Annotated[str, Field(description="Post id (short id is fine)")],
         captions: Annotated[
-            dict[str, dict[str, Any]],
+            dict[str, dict[str, Any]] | None,
             Field(
                 description=(
                     "{youtube|instagram|tiktok: {title, caption, hashtags[], first_comment, "
                     "options}}. Limits: YouTube title 100, captions 5000/2200/2200."
                 )
             ),
-        ],
+        ] = None,
+        auto: Annotated[
+            bool, Field(description="Let the server's AI (Claude) write them from the media")
+        ] = False,
+        instructions: Annotated[str | None, Field(description="Guidance for auto")] = None,
     ) -> dict[str, Any]:
-        """Set per-platform text. Write it yourself here; no server AI key is needed."""
-        return _run(ctx, lambda oc: ops.write_captions(oc, post, captions))
+        """Set per-platform text: write it yourself in `captions` (no server key needed), or
+        auto=true to have the server write it from keyframes + brand voice (needs its key)."""
+        return _run(ctx, lambda oc: ops.write_captions(oc, post, captions, auto, instructions))
 
     @server.tool()
     def change_post(
@@ -310,6 +323,33 @@ def build_server() -> MCPServer:
     ) -> dict[str, Any]:
         """One post: media, captions per platform, and each publication's state and URL."""
         return _run(ctx, lambda oc: ops.get_post(oc, post))
+
+    @server.tool()
+    def find(
+        ctx: Context,
+        text: Annotated[str | None, Field(description="Words in title or captions")] = None,
+        status: Annotated[
+            str | None,
+            Field(description="draft|approved|scheduled|publishing|published|failed"),
+        ] = None,
+        tag: Annotated[str | None, Field(description="Internal tag")] = None,
+        platform: Annotated[str | None, Field(description="Has text for this platform")] = None,
+        limit: Annotated[int, Field(ge=1, le=100)] = 20,
+    ) -> dict[str, Any]:
+        """Search posts. Returns short ids to use with get_post / change_post / schedule."""
+        return _run(ctx, lambda oc: ops.find(oc, text, status, tag, platform, limit))
+
+    @server.tool()
+    def audit(
+        ctx: Context,
+        action: Annotated[
+            str | None, Field(description="Action prefix, e.g. post. or schedule.")
+        ] = None,
+        entity: Annotated[str | None, Field(description="Id (or its short tail)")] = None,
+        limit: Annotated[int, Field(ge=1, le=200)] = 30,
+    ) -> dict[str, Any]:
+        """Who did what, newest first (the append-only audit log)."""
+        return _run(ctx, lambda oc: ops.audit_log(oc, action, entity, limit))
 
     @server.tool()
     def analytics(

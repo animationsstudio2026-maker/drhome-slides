@@ -199,6 +199,32 @@ account; free).
    domain (for example your R2 custom domain) under *URL properties* in the developer portal and use
    S3/R2 storage. `TIKTOK_VIDEO_SOURCE=url` makes videos go by URL too; the default uploads them.
 
+## AI captions (optional)
+
+1. Get an API key at https://console.anthropic.com/ → *API keys*.
+2. In `.env`: `ANTHROPIC_API_KEY=sk-ant-...` (and optionally `ANTHROPIC_MODEL`). Restart.
+3. **Settings → AI captions and brand voice**: describe the brand, audience and tone. With
+   *Autopilot* on, posts that arrive with no caption (watch folder, bulk imports) get one within a
+   couple of minutes. In Compose, **Write with AI** fills the caption fields for you to edit.
+
+Without a key, Claude can still write captions for you through MCP (`write_captions`).
+
+## Notifications
+
+**Settings → Notifications → Add channel**: Slack (incoming webhook URL), Discord (webhook URL),
+email, or your own HTTPS webhook (you get a signing secret; verify `X-PostPilot-Signature`).
+Pick events or leave them empty for all, then **Send test**. Workspace owners also get alert
+emails as before.
+
+## Use PostPilot from claude.ai
+
+claude.ai → Settings → Connectors → **Add custom connector** → URL `https://your-domain/mcp`.
+claude.ai registers itself and opens PostPilot's consent page; sign in as an owner and click
+**Allow**. PostPilot must be reachable over HTTPS from the internet for this (Caddy in
+`deploy/` does that). For Claude Desktop or Claude Code, an agent token (Settings → API tokens)
+works without OAuth. Copy `skills/postpilot/SKILL.md` into `~/.claude/skills/postpilot/` so
+Claude knows the workflows.
+
 ## Troubleshooting
 
 | Symptom | Fix |

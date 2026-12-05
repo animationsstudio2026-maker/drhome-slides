@@ -187,6 +187,17 @@ def create_post(
         },
     )
     db.commit()
+    if not auto:
+        from app.services import notify
+
+        notify.fanout(
+            db,
+            ws,
+            "post_needs_approval",
+            f"Waiting for approval: {post.title_internal or 'new post'}",
+            "Approve or reject it in Approvals.",
+            {"post_id": str(post.id)},
+        )
     return post, warnings
 
 
@@ -250,6 +261,7 @@ def approve(db: Session, post: Post, actor: audit.Actor, user_id: uuid.UUID | No
         return post
     post.approved_at = utcnow()
     post.approved_by = user_id
+    post.rejected_reason = None
     refresh_status(db, post)
     audit.record(
         db,
@@ -258,6 +270,40 @@ def approve(db: Session, post: Post, actor: audit.Actor, user_id: uuid.UUID | No
         workspace_id=post.workspace_id,
         entity_type="post",
         entity_id=str(post.id),
+    )
+    db.commit()
+    return post
+
+
+def reject(db: Session, post: Post, actor: audit.Actor, reason: str) -> Post:
+    """Send a post back: unapproved, with a reason; anything scheduled for it is cancelled."""
+    from app.db.models import ACTIVE_PUB_STATES, Publication
+
+    if post.status in (PostStatus.PUBLISHED, PostStatus.PUBLISHING):
+        raise Problem(409, "already_out", "This post is already publishing or published")
+    post.approved_at = None
+    post.approved_by = None
+    post.rejected_reason = reason[:500] or "Rejected"
+    cancelled = 0
+    for pub in db.scalars(
+        select(Publication).where(
+            Publication.post_id == post.id, Publication.state.in_(ACTIVE_PUB_STATES)
+        )
+    ):
+        if pub.state == PubState.PUBLISHING:
+            continue
+        pub.state = PubState.CANCELED
+        pub.state_reason = "post rejected"
+        cancelled += 1
+    refresh_status(db, post)
+    audit.record(
+        db,
+        actor,
+        "post.rejected",
+        workspace_id=post.workspace_id,
+        entity_type="post",
+        entity_id=str(post.id),
+        after={"reason": post.rejected_reason, "cancelled": cancelled},
     )
     db.commit()
     return post

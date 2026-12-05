@@ -125,4 +125,34 @@ test("owner signs in with 2FA, creates an agent token, connects a demo account a
   await expect(page.getByText(/Not enough data yet/)).toBeVisible();
   await page.getByRole("button", { name: "Add rule" }).click();
   await expect(page.getByTestId("evergreen-rules")).toContainText("top 20% by views");
+
+  // Stage 8: library, notifications, approvals.
+  await page.getByRole("link", { name: "Settings" }).click();
+  await page.getByLabel("Group name").fill("money");
+  await page.getByLabel("Group hashtags").fill("#money #budget");
+  await page.getByRole("button", { name: "Add group" }).click();
+  await expect(page.getByTestId("hashtag-groups")).toContainText("#money #budget");
+  await page.getByLabel("Name", { exact: true }).last().fill("Team");
+  await page.getByLabel("Type").selectOption("email");
+  await page.getByLabel("Address").fill("team@example.com");
+  await page.getByRole("button", { name: "Add channel" }).click();
+  const ch = page.getByTestId("channels");
+  await expect(ch).toContainText("team@example.com");
+  await ch.getByRole("button", { name: "Send test" }).click();
+  await expect(ch).toContainText("Sent ✓");
+  await page.getByLabel(/Require approval/).click();
+  await expect(page.getByLabel(/Require approval/)).toBeChecked();
+
+  await page.goto("/compose");
+  await page.getByLabel("Media file").setInputFiles(makeClip());
+  await expect(page.getByTestId("media-item")).toBeVisible();
+  await page.getByLabel("Hashtag group").selectOption({ label: "money (2)" });
+  await expect(page.getByLabel("Hashtags").first()).toHaveValue(/#money #budget/);
+  await page.getByLabel("Title").fill("Needs approval");
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await page.getByRole("link", { name: "Approvals" }).click();
+  const row = page.getByTestId("approval").filter({ hasText: "Needs approval" });
+  await expect(row).toBeVisible();
+  await row.getByRole("button", { name: "Approve" }).click();
+  await expect(row).toHaveCount(0);
 });

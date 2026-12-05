@@ -321,13 +321,29 @@ def add_content(ctx: OpCtx, items: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def write_captions(
-    ctx: OpCtx, post_ref: str, captions: dict[str, dict[str, Any]]
+    ctx: OpCtx,
+    post_ref: str,
+    captions: dict[str, dict[str, Any]] | None = None,
+    auto: bool = False,
+    instructions: str | None = None,
+    platforms: list[str] | None = None,
 ) -> dict[str, Any]:
     ctx.need(Perm.CONTENT_WRITE)
     post = resolve(ctx, Post, post_ref, "Post")
     post = posts.get_post(ctx.db, ctx.workspace.id, post.id)
-    warnings = posts.set_variants(ctx.db, post, dict(captions), ctx.actor)
+    warnings: list[str] = []
+    if auto:
+        from app.services import ai
+
+        ai.generate(
+            ctx.db, ctx.workspace, post, platforms, instructions=instructions, actor=ctx.actor
+        )
+    if captions:
+        warnings = posts.set_variants(ctx.db, post, dict(captions), ctx.actor)
+    if not auto and not captions:
+        raise Problem(422, "nothing_to_write", "Give captions, or auto=true for AI captions")
     ctx.db.commit()
+    post = posts.get_post(ctx.db, ctx.workspace.id, post.id)
     lengths = {}
     for v in post.variants:
         text = posts.render_caption(v.caption, v.hashtags)
@@ -887,3 +903,78 @@ def analytics(
     if ov["simulated"]:
         out["note"] = "simulated dry-run numbers (no live accounts in this period)"
     return out
+
+
+# --- find / audit --------------------------------------------------------------------------------
+def find(
+    ctx: OpCtx,
+    text: str | None = None,
+    status: str | None = None,
+    tag: str | None = None,
+    platform: str | None = None,
+    limit: int = 20,
+) -> dict[str, Any]:
+    """Search posts by text (title, captions), status, tag or platform."""
+    from sqlalchemy import or_
+
+    from app.db.models import PostVariant
+
+    ctx.need(Perm.CONTENT_READ)
+    q = select(Post).where(Post.workspace_id == ctx.workspace.id)
+    if status:
+        q = q.where(Post.status == status)
+    if text or platform:
+        sub = select(PostVariant.post_id)
+        if text:
+            like = f"%{text}%"
+            sub = sub.where(or_(PostVariant.caption.ilike(like), PostVariant.title.ilike(like)))
+        if platform:
+            sub = sub.where(PostVariant.platform == platform)
+        cond: Any = Post.id.in_(sub)
+        if text:
+            cond = or_(cond, Post.title_internal.ilike(f"%{text}%"))
+        q = q.where(cond)
+    rows = list(ctx.db.scalars(q.order_by(Post.created_at.desc()).limit(200)))
+    if tag:
+        rows = [p for p in rows if tag.lower() in {t.lower() for t in p.tags or []}]
+    out = []
+    for p in rows[: max(1, min(limit, 100))]:
+        out.append(
+            {
+                "post": sid(p.id),
+                "title": (p.title_internal or "")[:60],
+                "status": p.status,
+                "kind": p.kind,
+                "created": local(ctx, p.created_at),
+                **({"tags": p.tags} if p.tags else {}),
+                **({"rejected": p.rejected_reason} if p.rejected_reason else {}),
+            }
+        )
+    return {"posts": out, "more": len(rows) > len(out)}
+
+
+def audit_log(
+    ctx: OpCtx, action: str | None = None, entity: str | None = None, limit: int = 30
+) -> dict[str, Any]:
+    """Recent audit entries (who did what), newest first."""
+    from app.db.models import AuditLog
+
+    ctx.need(Perm.AUDIT_READ)
+    q = select(AuditLog).where(AuditLog.workspace_id == ctx.workspace.id)
+    if action:
+        q = q.where(AuditLog.action.startswith(action))
+    if entity:
+        q = q.where(AuditLog.entity_id.like(f"%{entity}"))
+    rows = ctx.db.scalars(q.order_by(AuditLog.at.desc()).limit(max(1, min(limit, 200))))
+    return {
+        "entries": [
+            {
+                "at": local(ctx, r.at),
+                "action": r.action,
+                "by": r.actor_label or r.actor_type,
+                **({"on": f"{r.entity_type}:{sid(r.entity_id)}"} if r.entity_id else {}),
+                **({"after": r.after} if r.after else {}),
+            }
+            for r in rows
+        ]
+    }

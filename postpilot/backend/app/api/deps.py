@@ -165,4 +165,5 @@ def require(*needed: Perm) -> Callable[..., WorkspaceContext]:
             raise Problem(403, "forbidden", f"your role ({ctx.role}) lacks: {', '.join(missing)}")
         return ctx
 
+    dep.required_perms = needed  # type: ignore[attr-defined]  # read by the permission-matrix test
     return dep

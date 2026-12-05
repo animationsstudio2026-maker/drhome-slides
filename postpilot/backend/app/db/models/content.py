@@ -58,6 +58,8 @@ class Post(IdMixin, TimestampMixin, Base):
     )
     approved_at: Mapped[datetime | None]
     ai_generated: Mapped[bool] = mapped_column(default=False)
+    ai_status: Mapped[str | None] = mapped_column(String(16))  # None | done | failed | skipped
+    rejected_reason: Mapped[str | None] = mapped_column(String(500))
     batch_id: Mapped[str | None] = mapped_column(String(40), index=True)
 
     media: Mapped[list[PostMedia]] = relationship(

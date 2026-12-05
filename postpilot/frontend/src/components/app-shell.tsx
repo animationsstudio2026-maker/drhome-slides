@@ -37,7 +37,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const status = useSystemStatus(ready);
 
   useEffect(() => {
-    if (me.error instanceof ApiError && me.error.status === 401) router.replace("/login");
+    if (me.error instanceof ApiError && me.error.status === 401) {
+      // Come back here after signing in (e.g. the OAuth consent page for claude.ai).
+      sessionStorage.setItem("pp_next", window.location.pathname + window.location.search);
+      router.replace("/login");
+    }
     else if (me.data?.two_factor_setup_required) router.replace("/setup-2fa");
     else if (me.data && !getWorkspaceId() && me.data.memberships[0])
       setWorkspaceId(me.data.memberships[0].workspace_id);

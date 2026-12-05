@@ -34,6 +34,7 @@ backend/app/
   platforms/   base.py (adapter Protocol + typed errors), mock.py, registry.py, <platform>.py
   workers/     celery_app.py, tasks/
   agent/       ops.py (task-shaped operations) + mcp_server.py (MCP at /mcp)
+  services/    ... analytics, evergreen, ai (Claude captions), notify, library, oauth_provider
   cli.py       `postpilot` Typer CLI (`--json` everywhere)
 backend/alembic/versions/   migrations (autogenerate, then review)
 frontend/src/app/(auth)     login, 2FA setup, password reset
@@ -82,6 +83,8 @@ Whole stack: `cp .env.example .env && docker compose up --build`.
 - Python: ruff (line length 100), mypy strict-ish on `app/`. TS: eslint + tsc clean.
 
 ## Operating PostPilot as an agent
+- The full playbook is `skills/postpilot/SKILL.md` (copy it into `~/.claude/skills/` to use it in
+  any Claude session).
 - Prefer the MCP server (`/mcp`, bearer agent token) or `postpilot --json ...` over raw HTTP.
 - Writes are preview-then-commit; bulk changes return a `batch_id` you can undo.
 - Limits are enforced server-side; a `rate_limited` / `quota_exhausted` answer means "scheduled

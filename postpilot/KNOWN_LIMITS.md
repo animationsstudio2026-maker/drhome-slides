@@ -86,6 +86,13 @@ channel.
   comments are.
 - Best-time suggestions need 20 posts at least a week old per filter.
 
+## AI captions
+
+- Claude sees keyframes and slides, not the audio: there is no transcript step yet (Whisper is
+  not built in). Put the gist in the title or tags, or give `instructions`.
+- Captions are generated one post at a time (no Message Batches); fine for tens of posts a day.
+- Without `ANTHROPIC_API_KEY` there are no server-side AI captions; Claude via MCP still works.
+
 ## PostPilot itself
 
 - **Dry-run by default.** Nothing posts for real until both the account and `POSTPILOT_MODE` are

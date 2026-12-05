@@ -1,1 +1,1 @@
-from app.workers.tasks import analytics, media, publish, schedule, system  # noqa: F401
+from app.workers.tasks import ai, analytics, media, notify, publish, schedule, system  # noqa: F401

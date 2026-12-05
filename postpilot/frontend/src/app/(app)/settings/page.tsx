@@ -11,6 +11,7 @@ import { Input, Label, Select } from "@/components/ui/input";
 import { api, ApiError, upload, type Media, type MediaSettings } from "@/lib/api";
 import { useWorkspace } from "@/lib/hooks";
 import { formatDateTime } from "@/lib/utils";
+import { BrandVoiceCard, LibraryCard, NotificationsCard } from "./automation-cards";
 
 type Member = { user_id: string; email: string; display_name: string | null; role: string; totp_enabled: boolean };
 type Token = {
@@ -35,6 +36,10 @@ function WorkspaceCard() {
     }),
     onSuccess: () => qc.invalidateQueries(),
   });
+  const approval = useMutation({
+    mutationFn: (on: boolean) => api(`/workspaces/${ws.data!.id}`, { method: "PATCH", body: { approval_required: on } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["workspace"] }),
+  });
   if (!ws.data) return null;
   return (
     <Card>
@@ -46,7 +51,15 @@ function WorkspaceCard() {
           <div className="flex flex-col gap-1.5"><Label htmlFor="ws-tz">Time zone (IANA)</Label>
             <Input id="ws-tz" value={tz ?? ws.data.timezone} onChange={(e) => setTz(e.target.value)} /></div>
         </div>
-        {save.error && <Alert tone="danger">{errText(save.error)}</Alert>}
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={ws.data.approval_required}
+            onChange={(e) => approval.mutate(e.target.checked)}
+          />
+          Require approval: new posts wait in Approvals until an owner or approver approves them
+        </label>
+        {(save.error ?? approval.error) && <Alert tone="danger">{errText(save.error ?? approval.error)}</Alert>}
         <div><Button onClick={() => save.mutate()} disabled={save.isPending}>Save</Button></div>
       </CardContent>
     </Card>
@@ -303,6 +316,9 @@ export default function SettingsPage() {
       <KillSwitchCard />
       <MediaCard />
       <WatchFoldersCard />
+      <BrandVoiceCard />
+      <LibraryCard />
+      <NotificationsCard />
       <TokensCard />
       <MembersCard />
       <SessionsCard />

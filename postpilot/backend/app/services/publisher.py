@@ -599,6 +599,8 @@ def _finish(
         )
     if result == "failed":
         _alert_failed(db, pub)
+    elif result == "published" and not pub.dry_run:
+        _notify_published(db, pub)
     db.commit()
     log.info("publish.outcome", result=result, detail=detail, **log_ctx)
     if post.status != status_before and post.status == PostStatus.FAILED:
@@ -621,6 +623,23 @@ def _alert_failed(db: Session, pub: Publication) -> None:
         f"Reason: {pub.state_reason or pub.last_error_message}\n"
         "Fix it and press Retry in Posts (or ask Claude to retry it).",
         dedupe=str(pub.id),
+    )
+
+
+def _notify_published(db: Session, pub: Publication) -> None:
+    from app.services import notify
+
+    ws = db.get(Workspace, pub.workspace_id)
+    acct = db.get(SocialAccount, pub.social_account_id)
+    if ws is None or acct is None:
+        return
+    notify.fanout(
+        db,
+        ws,
+        "post_published",
+        f"Posted to {pub.platform} @{acct.handle}",
+        pub.remote_url or "(link appears once the platform finishes processing)",
+        {"publication_id": str(pub.id), "post_id": str(pub.post_id), "url": pub.remote_url},
     )
 
 

@@ -1,6 +1,13 @@
 """Import every model so Alembic and create_all see the full metadata."""
 
 from app.db.models.analytics import AccountSnapshot, EvergreenRule, PostMetric
+from app.db.models.automation import (
+    CaptionTemplate,
+    HashtagGroup,
+    NotificationChannel,
+    OAuthClient,
+    OAuthGrant,
+)
 from app.db.models.content import (
     MediaAsset,
     Post,
@@ -46,11 +53,16 @@ __all__ = [
     "ApiToken",
     "AppState",
     "AuditLog",
+    "CaptionTemplate",
     "EvergreenRule",
+    "HashtagGroup",
     "MediaAsset",
     "MediaRendition",
     "MediaStatus",
     "Membership",
+    "NotificationChannel",
+    "OAuthClient",
+    "OAuthGrant",
     "OAuthState",
     "OneTimePurpose",
     "OneTimeToken",

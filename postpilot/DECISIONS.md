@@ -164,6 +164,24 @@ changed here.
 - **Weekly summary email** goes out Monday after 08:00 workspace time, once per ISO week
   (`analytics_settings.weekly_summary`, default on).
 - **CSV export escapes leading `= + - @`** so titles can't run as spreadsheet formulas.
+- **AI captions use Claude through the official Anthropic SDK** (`messages.parse` with a Pydantic
+  schema = structured outputs; effort `low`; model from `ANTHROPIC_MODEL`, default
+  `claude-opus-5-5`). The system prompt is frozen text + the brand voice, cached with
+  `cache_control`. Our own validators clamp every limit afterwards. Autopilot captions posts that
+  arrive with no text at all, once (`posts.ai_status`); posts with any text are left alone.
+  Keyframes (10/50/90%) or the first 4 slides are sent as images; no audio transcript yet.
+- **Notifications fan out from `alerts.alert`**, so every alert reaches Slack/Discord/email/webhook
+  channels without callers changing; plus `post_published` (live only) and `post_needs_approval`.
+  Delivery is a Celery task with backoff retries; webhook targets are resolved and pinned to a
+  public IP at send time (same SSRF guard as URL import). Webhooks are signed
+  `t=<unix>,v1=HMAC-SHA256(secret, "<t>.<body>")`, Stripe-style.
+- **OAuth 2.1 for claude.ai** reuses agent tokens: an OAuth access token *is* a 1-hour agent
+  token with the user's role, so permissions and audit need nothing new. Public clients only,
+  PKCE S256 required, codes single-use (10 min), refresh tokens rotate and reuse revokes the grant.
+  Only owners can approve a connector (`tokens:manage`).
+- **Approvals:** `approval_required` makes new posts wait; reject sends a post back with a reason
+  and cancels anything scheduled for it. A permission-matrix test checks every guarded route for
+  every role.
 
 ## Frontend
 
