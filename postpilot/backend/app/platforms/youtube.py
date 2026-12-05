@@ -511,6 +511,18 @@ class YouTubeAdapter:
         cid = safe_json(resp).get("id")
         return str(cid) if cid else None
 
+    def account_stats(self, tokens: TokenSet, external_id: str) -> dict[str, Any]:
+        resp = self._api("GET", "channels", tokens, params={"part": "statistics", "mine": "true"})
+        items = safe_json(resp).get("items") or [{}]
+        st = items[0].get("statistics", {})
+        return {
+            "followers": None
+            if st.get("hiddenSubscriberCount")
+            else _int(st.get("subscriberCount")),
+            "views": _int(st.get("viewCount")),
+            "videos": _int(st.get("videoCount")),
+        }
+
     def fetch_metrics(self, tokens: TokenSet, remote_ids: list[str]) -> list[MetricSnapshot]:
         out: list[MetricSnapshot] = []
         for i in range(0, len(remote_ids), 50):

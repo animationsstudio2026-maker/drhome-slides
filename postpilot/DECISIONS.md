@@ -150,6 +150,20 @@ changed here.
 - **Background token refresh renews only what would die:** long-lived access tokens inside their
   adapter's margin (Instagram) and refresh tokens within 30 days of expiry (TikTok's rotate). Short
   access tokens are refreshed on demand before a post.
+- **Metrics are read at +1h, +24h, +7d, +30d, then weekly until 180 days** (`analytics.sync`
+  every 10 min). Each reading is a `post_metrics` row; the latest also lives on the publication
+  for fast reports. Dry-run posts get simulated numbers flagged `simulated`; reports drop them as
+  soon as real numbers exist for the period, and the UI labels simulated data.
+- **Best times use relative performance:** each post's views divided by its account's median, so a
+  big account doesn't drown out a small one. Only posts at least a week old count, and it needs 20
+  of them (otherwise "not enough data"). Slot auto-tuning stays off; suggestions only.
+- **Evergreen is opt-in and conservative:** off by default; rules pick the top N% of an account's
+  mature posts; cooldown at least 7 days (default 60), default max 3 reposts; a repost is a new
+  `generation` so the unique key keeps it exactly-once; media is never altered. Backlog content
+  always goes first; evergreen only fills what's still short. Percentile = rank / (n - 1).
+- **Weekly summary email** goes out Monday after 08:00 workspace time, once per ISO week
+  (`analytics_settings.weekly_summary`, default on).
+- **CSV export escapes leading `= + - @`** so titles can't run as spreadsheet formulas.
 
 ## Frontend
 

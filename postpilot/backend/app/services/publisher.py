@@ -343,6 +343,7 @@ def _run(db: Session, pub: Publication, owner: str) -> Outcome:
         pub.state = PubState.PUBLISHED
         pub.state_reason = None
         pub.published_at = pub.published_at or utcnow()
+        pub.metrics_next_at = pub.metrics_next_at or pub.published_at + timedelta(hours=1)
         pub.last_error_code = None
         pub.last_error_message = None
         pub.needs_followup = True

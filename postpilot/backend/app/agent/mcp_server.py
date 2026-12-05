@@ -35,7 +35,9 @@ earlier replies. Typical flow: add_content -> write_captions -> schedule (queue 
 preview=true first for big batches) or change_post(action="post_now"). get_schedule shows days
 under the minimum; every bulk change returns a batch id that change_post(action="undo") reverts.
 Platform limits are enforced by the server; "deferred" means it will post in the next allowed
-window, so don't retry. Accounts in dry-run never post for real (url starts with dryrun://)."""
+window, so don't retry. Accounts in dry-run never post for real (url starts with dryrun://).
+`analytics` shows what works (top posts, best times) and can turn on evergreen reposting so short
+days fill themselves from proven posts."""
 
 TOKEN_STATE_KEY = "pp_token_id"  # noqa: S105 - a dict key, not a secret
 
@@ -308,6 +310,32 @@ def build_server() -> MCPServer:
     ) -> dict[str, Any]:
         """One post: media, captions per platform, and each publication's state and URL."""
         return _run(ctx, lambda oc: ops.get_post(oc, post))
+
+    @server.tool()
+    def analytics(
+        ctx: Context,
+        days: Annotated[int, Field(description="Period length in days", ge=1, le=366)] = 28,
+        platform: Annotated[str | None, Field(description="youtube|instagram|tiktok")] = None,
+        evergreen_fill: Annotated[
+            bool | None, Field(description="Turn reposting proven posts into short days on/off")
+        ] = None,
+        evergreen_rule: Annotated[
+            dict[str, Any] | None,
+            Field(
+                description=(
+                    "Add a rule: {name, platforms[], metric: views|engagement|likes, "
+                    "min_percentile (80 = top 20%), maturity_days, cooldown_days (>=7), "
+                    "max_recycles, only_marked}"
+                )
+            ),
+        ] = None,
+    ) -> dict[str, Any]:
+        """Performance: totals vs the previous period, top posts, per-platform numbers, best
+        posting times (needs 20+ posts a week old) and evergreen setup. Can change evergreen."""
+        return _run(
+            ctx,
+            lambda oc: ops.analytics(oc, days, platform, evergreen_fill, evergreen_rule),
+        )
 
     return server
 

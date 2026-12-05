@@ -157,6 +157,10 @@ class MockAdapter:
             return None
         return f"dry-comment-{remote_id[-6:]}"
 
+    def account_stats(self, tokens: TokenSet, external_id: str) -> dict[str, Any]:
+        seed = sum(ord(c) for c in external_id)
+        return {"followers": 1000 + seed * 13 % 50000, "simulated": True}
+
     def fetch_metrics(self, tokens: TokenSet, remote_ids: list[str]) -> list[MetricSnapshot]:
         out = []
         for rid in remote_ids:

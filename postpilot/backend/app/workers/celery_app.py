@@ -39,6 +39,9 @@ def make_celery() -> Celery:
             },
             # Daily minimum: fill short days in the next week from the backlog, else alert.
             "coverage": {"task": "schedule.coverage", "schedule": 3600.0},
+            "metrics-sync": {"task": "analytics.sync", "schedule": 600.0},
+            "account-snapshot": {"task": "analytics.snapshot", "schedule": 86400.0},
+            "weekly-summary": {"task": "analytics.weekly", "schedule": 3600.0},
             # Keep long-lived tokens (Instagram: 60 days) alive even for quiet accounts.
             "refresh-tokens": {"task": "system.refresh_tokens", "schedule": 6 * 3600.0},
             # Watch folders: new files become posts and go into the queue, no clicks.

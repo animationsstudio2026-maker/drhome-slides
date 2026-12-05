@@ -56,7 +56,7 @@ PLATFORM_SCOPES: dict[str, dict[str, list[str]]] = {
     },
     "tiktok": {
         "base": ["user.info.basic", "user.info.profile", "video.publish", "video.upload"],
-        "analytics": ["video.list"],
+        "analytics": ["video.list", "user.info.stats"],
     },
 }
 

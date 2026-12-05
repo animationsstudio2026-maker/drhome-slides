@@ -26,6 +26,8 @@ class Workspace(IdMixin, TimestampMixin, Base):
     # Media defaults: {"loudnorm": bool, "slide_seconds": float, "slideshow_audio": media id,
     # "watermark": {"media_id", "position", "opacity", "scale", "platforms": [...]}}
     media_settings: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    # {"weekly_summary": true, "evergreen_fill": false}
+    analytics_settings: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
 
     memberships: Mapped[list[Membership]] = relationship(
         back_populates="workspace", cascade="all, delete-orphan"

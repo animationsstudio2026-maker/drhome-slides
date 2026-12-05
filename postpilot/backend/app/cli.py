@@ -343,6 +343,29 @@ def queue_cmd(
         emit(ops.set_queue(oc, name, slot or None, None, None, minimum, None, paused))
 
 
+@app.command("analytics")
+def analytics_cmd(
+    days: int = typer.Option(28, "--days"),
+    platform: str | None = typer.Option(None, "--platform"),
+    evergreen: bool | None = typer.Option(None, "--evergreen/--no-evergreen", help="fill toggle"),
+    as_email: str | None = AS,
+) -> None:
+    """Totals, top posts, best times, platforms and evergreen setup."""
+    with op_ctx(as_email) as oc:
+        emit(ops.analytics(oc, days, platform, evergreen))
+
+
+@app.command("metrics-sync")
+def metrics_sync_cmd() -> None:
+    """Read metrics that are due now (what the beat task does every 10 minutes)."""
+    from app.db.session import get_sessionmaker
+    from app.services import analytics as an
+
+    with get_sessionmaker()() as db:
+        an.backfill_schedule(db)
+        emit(an.sync_due(db))
+
+
 @app.command("undo")
 def undo_cmd(batch: str, as_email: str | None = AS) -> None:
     """Undo a batch: cancel what it scheduled that hasn't posted yet."""

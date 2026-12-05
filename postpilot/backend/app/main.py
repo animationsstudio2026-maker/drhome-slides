@@ -14,6 +14,7 @@ from app import __version__
 from app.agent import mcp_server
 from app.api.routes import (
     accounts,
+    analytics,
     audit,
     auth,
     health,
@@ -127,6 +128,7 @@ def create_app(*, limiter: RateLimiter | None = None) -> FastAPI:
         posts.router,
         schedule.router,
         imports.router,
+        analytics.router,
     ):
         app.include_router(r, prefix=API_PREFIX)
     app.state.mcp = mcp_server.mount(app)

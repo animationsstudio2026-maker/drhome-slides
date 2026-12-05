@@ -117,4 +117,12 @@ test("owner signs in with 2FA, creates an agent token, connects a demo account a
   await tt.getByRole("checkbox", { name: /Music Usage Confirmation/ }).check();
   await save.click();
   await expect(page.getByTestId("account-tiktok")).toContainText("TikTok posts: Only me");
+
+  // Analytics: published dry-run posts are counted; evergreen rules can be added.
+  await page.getByRole("link", { name: "Analytics" }).click();
+  await expect(page.getByTestId("totals")).toContainText("Posts");
+  await expect(page.getByTestId("daily-views")).toBeVisible();
+  await expect(page.getByText(/Not enough data yet/)).toBeVisible();
+  await page.getByRole("button", { name: "Add rule" }).click();
+  await expect(page.getByTestId("evergreen-rules")).toContainText("top 20% by views");
 });

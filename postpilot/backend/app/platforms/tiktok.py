@@ -596,6 +596,24 @@ class TikTokAdapter:
     def post_comment(self, ctx: PublishContext, remote_id: str, text: str) -> str | None:
         raise PermanentError("TikTok's API can't post comments", code="tiktok_no_comments")
 
+    def account_stats(self, tokens: TokenSet, external_id: str) -> dict[str, Any]:
+        if tokens.scopes and "user.info.stats" not in tokens.scopes:
+            return {}
+        user = (
+            self._api(
+                "GET",
+                "/v2/user/info/",
+                tokens,
+                params={"fields": "follower_count,likes_count,video_count"},
+            ).get("user")
+            or {}
+        )
+        return {
+            "followers": user.get("follower_count"),
+            "likes": user.get("likes_count"),
+            "videos": user.get("video_count"),
+        }
+
     def fetch_metrics(self, tokens: TokenSet, remote_ids: list[str]) -> list[MetricSnapshot]:
         if tokens.scopes and SCOPE_LIST not in tokens.scopes:
             return []

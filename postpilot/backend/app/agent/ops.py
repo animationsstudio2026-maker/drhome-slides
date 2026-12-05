@@ -813,3 +813,77 @@ def get_post(ctx: OpCtx, post_ref: str) -> dict[str, Any]:
             for p in pubs
         ],
     }
+
+
+# --- analytics -----------------------------------------------------------------------------------
+def analytics(
+    ctx: OpCtx,
+    days: int = 28,
+    platform: str | None = None,
+    evergreen_fill: bool | None = None,
+    evergreen_rule: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Compact performance summary: totals vs the previous period, top posts, best times,
+    per-platform numbers and the evergreen setup. Optionally turn evergreen fill on/off or add
+    an evergreen rule."""
+    from app.services import analytics as an
+    from app.services import evergreen as eg
+
+    ctx.need(Perm.ANALYTICS_READ)
+    ws = ctx.workspace
+    if evergreen_fill is not None or evergreen_rule:
+        ctx.need(Perm.SCHEDULE_WRITE)
+        if evergreen_rule:
+            eg.create_rule(ctx.db, ws, evergreen_rule, ctx.actor)
+        if evergreen_fill is not None:
+            eg.set_fill(ctx.db, ws, evergreen_fill, ctx.actor)
+    ov = an.overview(ctx.db, ws, days, platform=platform)
+    top = an.top_posts(ctx.db, ws, days, limit=5, platform=platform)["posts"]
+    bt = an.best_times(ctx.db, ws, platform=platform)
+    pf = an.platforms(ctx.db, ws, days)["platforms"]
+    out: dict[str, Any] = {
+        "days": days,
+        "totals": {k: ov["totals"][k] for k in ("posts", "views", "likes", "engagement")},
+        "vs_prev": ov["change"],
+        "top": [
+            {
+                "post": sid(p["post_id"]),
+                "p": p["platform"],
+                "title": (p["title"] or "")[:60],
+                "views": p["views"],
+                "eng": p["engagement"],
+                "url": p["url"],
+            }
+            for p in top
+        ],
+        "platforms": [
+            {
+                "p": x["platform"],
+                "posts": x["posts"],
+                "views": x["views"],
+                "avg": x["avg_views"],
+                "eng": x["engagement"],
+            }
+            for x in pf
+        ],
+        "best_times": [b["label"] for b in bt.get("best", [])] if bt["enough"] else bt["message"],
+        "evergreen": {
+            "fill": eg.enabled(ws),
+            "rules": [
+                {
+                    "id": sid(r.id),
+                    "name": r.name,
+                    "p": r.platforms or "all",
+                    "metric": r.metric,
+                    "top_pct": 100 - r.min_percentile,
+                    "cooldown_d": r.cooldown_days,
+                    "max": r.max_recycles,
+                    "on": r.active,
+                }
+                for r in eg.list_rules(ctx.db, ws)
+            ],
+        },
+    }
+    if ov["simulated"]:
+        out["note"] = "simulated dry-run numbers (no live accounts in this period)"
+    return out

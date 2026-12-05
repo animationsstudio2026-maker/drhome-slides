@@ -41,6 +41,16 @@ export function setWorkspaceId(id: string | null) {
   else window.localStorage.removeItem(WS_KEY);
 }
 
+/** GET a file (CSV export) with the same auth/workspace headers, as a Blob. */
+export async function apiBlob(path: string): Promise<Blob> {
+  const headers: Record<string, string> = {};
+  const ws = getWorkspaceId();
+  if (ws) headers["X-Workspace-Id"] = ws;
+  const res = await fetch(`/api/v1${path}`, { headers, credentials: "same-origin" });
+  if (!res.ok) throw new ApiError({ status: res.status, code: "http_error", detail: res.statusText });
+  return res.blob();
+}
+
 export async function api<T = unknown>(
   path: string,
   init: { method?: string; body?: unknown; headers?: Record<string, string> } = {},

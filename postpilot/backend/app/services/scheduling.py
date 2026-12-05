@@ -36,7 +36,7 @@ from app.db.models import (
     Workspace,
 )
 from app.domain import slots as sl
-from app.services import audit, posts
+from app.services import audit, evergreen, posts
 
 log = get_logger(__name__)
 
@@ -265,6 +265,8 @@ class Assignment:
     platform: str
     at: datetime
     queue_id: uuid.UUID | None = None
+    generation: int = 0
+    recycled_from: uuid.UUID | None = None
 
 
 @dataclass
@@ -495,7 +497,11 @@ def commit(
         acct = acct_cache.get(x.account_id) or db.get(SocialAccount, x.account_id)
         assert post is not None and acct is not None
         post_cache[post.id], acct_cache[acct.id] = post, acct
-        (pub,) = upsert_publications(db, post, [acct], x.at, batch_id=batch_id)
+        (pub,) = upsert_publications(
+            db, post, [acct], x.at, batch_id=batch_id, generation=x.generation
+        )
+        if x.recycled_from is not None:
+            pub.recycled_from_id = x.recycled_from
         if x.queue_id is not None:
             key = (x.queue_id, post.id)
             if key not in items:
@@ -815,13 +821,15 @@ def runway(db: Session, ws: Workspace, acct: SocialAccount) -> dict[str, Any]:
         or 0
     )
     spare = len(backlog(db, ws, acct))
+    recyclable = len(evergreen.candidates(db, ws, acct)) if evergreen.enabled(ws) else 0
     qs = queues_for_account(db, acct)
     slots_per_day = max((len(q.slots) / 7 for q in qs), default=0.0)
     per_day = max(slots_per_day, acct.daily_minimum, 1)
     return {
         "scheduled": future,
         "backlog": spare,
-        "days": round((future + spare) / per_day, 1),
+        "evergreen": recyclable,
+        "days": round((future + spare + recyclable) / per_day, 1),
     }
 
 
@@ -839,7 +847,9 @@ def fill_short_days(
         short_days = [d for d in coverage(db, ws, days=days, accounts=[a]) if d.short]
         if not short_days:
             continue
-        pool = backlog(db, ws, a)
+        pool: list[tuple[Post, int, uuid.UUID | None]] = [(p, 0, None) for p in backlog(db, ws, a)]
+        if evergreen.enabled(ws):  # backlog first, then proven posts after their cooldown
+            pool += [(c.post, c.generation, c.source.id) for c in evergreen.candidates(db, ws, a)]
         if not pool:
             continue
         qs = queues_for_account(db, a) or [ensure_default_queue(db, ws)]
@@ -861,8 +871,10 @@ def fill_short_days(
                 if at in taken:
                     continue
                 taken.add(at)
-                post = pool.pop(0)
-                plan.assignments.append(Assignment(post.id, a.id, a.platform, at, q.id))
+                post, gen, src = pool.pop(0)
+                plan.assignments.append(
+                    Assignment(post.id, a.id, a.platform, at, None if gen else q.id, gen, src)
+                )
                 need -= 1
         if plan.assignments:
             commit(db, ws, plan, actor, batch_id=batch_id)

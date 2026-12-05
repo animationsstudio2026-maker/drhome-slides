@@ -565,6 +565,10 @@ class InstagramAdapter:
         cid = body.get("id")
         return str(cid) if cid else None
 
+    def account_stats(self, tokens: TokenSet, external_id: str) -> dict[str, Any]:
+        me = self._api("GET", "me", tokens, params={"fields": "followers_count,media_count"})
+        return {"followers": _int(me.get("followers_count")), "posts": _int(me.get("media_count"))}
+
     def fetch_metrics(self, tokens: TokenSet, remote_ids: list[str]) -> list[MetricSnapshot]:
         out: list[MetricSnapshot] = []
         for rid in remote_ids:

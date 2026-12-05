@@ -77,6 +77,15 @@ channel.
   and rotate on every refresh. A background job renews one that is near its end.
 - **Metrics** (views, likes, comments, shares) need the `video.list` scope.
 
+## Analytics
+
+- Numbers come from each platform's API and lag the apps: YouTube's public counters update in
+  batches, Instagram insights need `instagram_business_manage_insights`, TikTok needs `video.list`
+  (and `user.info.stats` for followers). Without those scopes only some fields fill in.
+- YouTube watch time needs the YouTube Analytics API, which isn't wired yet; views, likes and
+  comments are.
+- Best-time suggestions need 20 posts at least a week old per filter.
+
 ## PostPilot itself
 
 - **Dry-run by default.** Nothing posts for real until both the account and `POSTPILOT_MODE` are

@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   CalendarDays,
   ClipboardList,
   Gauge,
@@ -18,6 +19,7 @@ export const NAV: NavItem[] = [
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/queue", label: "Queue", icon: ListOrdered },
   { href: "/posts", label: "Posts", icon: ListVideo },
+  { href: "/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/accounts", label: "Accounts", icon: Link2 },
   { href: "/settings", label: "Settings", icon: Settings },
   { href: "/audit", label: "Audit log", icon: ClipboardList },

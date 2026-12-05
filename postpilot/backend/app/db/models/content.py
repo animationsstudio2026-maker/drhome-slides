@@ -147,6 +147,11 @@ class Publication(IdMixin, TimestampMixin, Base):
     warnings: Mapped[list[str]] = mapped_column(JSON, default=list)
     # Published, but verify / first comment still to do (a crash can land between them).
     needs_followup: Mapped[bool] = mapped_column(default=False, index=True)
+    # Latest metrics reading (full history in post_metrics) and when to read them next.
+    metrics: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    metrics_at: Mapped[datetime | None]
+    metrics_next_at: Mapped[datetime | None] = mapped_column(index=True)
+    recycled_from_id: Mapped[uuid.UUID | None]  # evergreen: the publication this repeats
 
     __table_args__ = (
         UniqueConstraint(
