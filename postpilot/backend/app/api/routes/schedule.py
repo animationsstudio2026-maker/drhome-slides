@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, Header, Query, Response
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.api.content_schemas import PublicationOut
 from app.api.deps import WorkspaceContext, require
@@ -54,11 +54,12 @@ def _queue_out(db: Session, ctx: WorkspaceContext, q: Queue) -> QueueOut:
 
 
 def _label(post: Post) -> str:
+    if post.title_internal:  # the common case: no relationship loads at all
+        return post.title_internal
     yt = next((v for v in post.variants if v.platform == "youtube"), None)
     first = post.variants[0] if post.variants else None
     return (
-        post.title_internal
-        or (yt.title if yt else None)
+        (yt.title if yt else None)
         or (first.caption[:60] if first and first.caption else None)
         or (post.media[0].asset.filename if post.media else None)
         or "Untitled"
@@ -361,8 +362,23 @@ def calendar(
     start, end = ensure_utc(start), ensure_utc(end)
     if end <= start or end - start > timedelta(days=62):
         raise Problem(422, "bad_range", "The range must be positive and at most 62 days")
+    # Columns only: full ORM rows would decode JSON and decrypt account tokens per item.
     q = (
-        select(Publication, SocialAccount, Post)
+        select(
+            Publication.id,
+            Publication.post_id,
+            Publication.social_account_id,
+            Publication.platform,
+            Publication.scheduled_at,
+            Publication.state,
+            Publication.dry_run,
+            Publication.remote_url,
+            Publication.updated_at,
+            Publication.queue_item_id,
+            SocialAccount.handle,
+            Post.kind,
+            Post.title_internal,
+        )
         .join(SocialAccount, SocialAccount.id == Publication.social_account_id)
         .join(Post, Post.id == Publication.post_id)
         .where(
@@ -375,23 +391,31 @@ def calendar(
     )
     if account_id:
         q = q.where(Publication.social_account_id == account_id)
+    rows = db.execute(q).all()
+    untitled = {r.post_id for r in rows if not r.title_internal}
+    labels: dict[uuid.UUID, str] = {}
+    if untitled:  # rare: posts without an internal title get one from their text or file
+        for post in db.scalars(
+            select(Post).where(Post.id.in_(untitled)).options(selectinload(Post.variants))
+        ):
+            labels[post.id] = _label(post)
     items = [
         CalendarItem(
-            id=p.id,
-            post_id=post.id,
-            account_id=a.id,
-            platform=p.platform,
-            handle=a.handle,
-            at=p.scheduled_at,
-            state=p.state,
-            label=_label(post),
-            kind=post.kind,
-            dry_run=p.dry_run,
-            url=p.remote_url,
-            etag=scheduling.etag(p),
-            queued=p.queue_item_id is not None,
+            id=r.id,
+            post_id=r.post_id,
+            account_id=r.social_account_id,
+            platform=r.platform,
+            handle=r.handle,
+            at=r.scheduled_at,
+            state=r.state,
+            label=r.title_internal or labels.get(r.post_id, "Untitled"),
+            kind=r.kind,
+            dry_run=r.dry_run,
+            url=r.remote_url,
+            etag=scheduling.etag_at(r.updated_at),
+            queued=r.queue_item_id is not None,
         )
-        for p, a, post in db.execute(q)
+        for r in rows
     ]
     tz = scheduling.ws_tz(ctx.workspace)
     first = start.astimezone(tz).date()

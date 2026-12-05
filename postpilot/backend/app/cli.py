@@ -551,14 +551,15 @@ def rotate_keys() -> None:
             for col in cols:
                 rows = db.execute(
                     text(
-                        f"SELECT {pk[0]}, {col} FROM {table.name} "  # noqa: S608
+                        # Names come from our own model metadata, never from input.
+                        f"SELECT {pk[0]}, {col} FROM {table.name} "  # noqa: S608  # nosec B608
                         f"WHERE {col} IS NOT NULL"
                     )
                 ).all()
                 for row_id, value in rows:
                     db.execute(
                         text(
-                            f"UPDATE {table.name} SET {col} = :v "  # noqa: S608
+                            f"UPDATE {table.name} SET {col} = :v "  # noqa: S608  # nosec B608
                             f"WHERE {pk[0]} = :id"
                         ),
                         {"v": crypto.rotate(value), "id": row_id},

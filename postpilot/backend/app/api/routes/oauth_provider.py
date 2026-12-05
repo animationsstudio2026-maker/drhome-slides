@@ -9,7 +9,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.api.deps import WorkspaceContext, require
+from app.api.deps import WorkspaceContext, client_ip, get_limiter, require
+from app.core.ratelimit import RateLimiter
 from app.db.session import get_db
 from app.permissions import Perm
 from app.services import oauth_provider as op
@@ -17,6 +18,15 @@ from app.services import oauth_provider as op
 public = APIRouter(tags=["oauth2"], include_in_schema=False)
 api = APIRouter(tags=["oauth2"])
 NO_STORE = {"Cache-Control": "no-store", "Pragma": "no-cache"}
+
+
+def _limited(limiter: RateLimiter, request: Request, kind: str, limit: int, window_s: int) -> bool:
+    return not limiter.hit(
+        f"oauth2:{kind}:{client_ip(request) or 'unknown'}", limit, window_s
+    ).allowed
+
+
+TOO_MANY = op.OAuthError("slow_down", "Too many requests; try again later", 429)
 
 
 def _err(e: op.OAuthError) -> JSONResponse:
@@ -39,7 +49,13 @@ def resource_metadata() -> dict[str, Any]:
 
 
 @public.post("/oauth2/register", status_code=201)
-async def register(request: Request, db: Session = Depends(get_db)) -> JSONResponse:
+async def register(
+    request: Request,
+    db: Session = Depends(get_db),
+    limiter: RateLimiter = Depends(get_limiter),
+) -> JSONResponse:
+    if _limited(limiter, request, "register", 20, 3600):
+        return _err(TOO_MANY)
     try:
         body = await request.json()
     except ValueError:
@@ -53,7 +69,13 @@ async def register(request: Request, db: Session = Depends(get_db)) -> JSONRespo
 
 
 @public.post("/oauth2/token")
-async def token(request: Request, db: Session = Depends(get_db)) -> JSONResponse:
+async def token(
+    request: Request,
+    db: Session = Depends(get_db),
+    limiter: RateLimiter = Depends(get_limiter),
+) -> JSONResponse:
+    if _limited(limiter, request, "token", 60, 60):
+        return _err(TOO_MANY)
     form = {k: str(v) for k, v in (await request.form()).items()}
     try:
         return JSONResponse(op.token(db, form), headers=NO_STORE)

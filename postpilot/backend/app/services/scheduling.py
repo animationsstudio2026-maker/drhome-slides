@@ -552,7 +552,11 @@ def new_batch_id() -> str:
 
 # --- changes to the schedule ---------------------------------------------------------------------
 def etag(pub: Publication) -> str:
-    return f'"{int(ensure_utc(pub.updated_at).timestamp() * 1000)}"'
+    return etag_at(pub.updated_at)
+
+
+def etag_at(updated_at: datetime) -> str:
+    return f'"{int(ensure_utc(updated_at).timestamp() * 1000)}"'
 
 
 def reschedule(
@@ -764,28 +768,43 @@ def coverage(
     """Per account and local day: posts planned (incl. published) vs the daily minimum."""
     days = days or get_settings().coverage_days
     accts = accounts if accounts is not None else active_accounts(db, ws)
-    out: list[DayCount] = []
+    if not accts:
+        return []
+    bounds: dict[uuid.UUID, tuple[ZoneInfo, date, datetime, datetime]] = {}
     for a in accts:
         tz = acct_tz(ws, a)
         first = start_day or utcnow().astimezone(tz).date()
         lo, _ = sl.day_bounds(first, tz)
         _, hi = sl.day_bounds(first + timedelta(days=days - 1), tz)
-        counts: dict[date, list[int]] = defaultdict(lambda: [0, 0])
-        for at, state in db.execute(
-            select(Publication.scheduled_at, Publication.state).where(
-                Publication.social_account_id == a.id,
-                Publication.state.in_(OCCUPYING),
-                Publication.scheduled_at >= lo,
-                Publication.scheduled_at < hi,
-            )
-        ):
-            c = counts[sl.local_day(ensure_utc(at), tz)]
-            c[0] += 1
-            if state == PubState.PUBLISHED:
-                c[1] += 1
+        bounds[a.id] = (tz, first, lo, hi)
+    lo_all = min(b[2] for b in bounds.values())
+    hi_all = max(b[3] for b in bounds.values())
+    counts: dict[uuid.UUID, dict[date, list[int]]] = defaultdict(
+        lambda: defaultdict(lambda: [0, 0])
+    )
+    # One query for every account (not one per account): the calendar asks for 100+ at once.
+    for acct_id, at, state in db.execute(
+        select(Publication.social_account_id, Publication.scheduled_at, Publication.state).where(
+            Publication.social_account_id.in_(list(bounds)),
+            Publication.state.in_(OCCUPYING),
+            Publication.scheduled_at >= lo_all,
+            Publication.scheduled_at < hi_all,
+        )
+    ):
+        tz, _, lo, hi = bounds[acct_id]
+        at = ensure_utc(at)
+        if not lo <= at < hi:
+            continue
+        c = counts[acct_id][sl.local_day(at, tz)]
+        c[0] += 1
+        if state == PubState.PUBLISHED:
+            c[1] += 1
+    out: list[DayCount] = []
+    for a in accts:
+        _, first, _, _ = bounds[a.id]
         for i in range(days):
             d = first + timedelta(days=i)
-            planned, published = counts[d]
+            planned, published = counts[a.id][d]
             out.append(DayCount(a.id, a.platform, a.handle, d, planned, published, a.daily_minimum))
     return out
 
