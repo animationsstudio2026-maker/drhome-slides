@@ -160,8 +160,15 @@ def create_demo_account(
         entity_id=str(acct.id),
         after={"platform": platform, "handle": acct.handle, "demo": True},
     )
+    _join_default_queue(db, ws, acct)
     db.commit()
     return acct
+
+
+def _join_default_queue(db: Session, ws: Workspace, acct: SocialAccount) -> None:
+    from app.services import scheduling
+
+    scheduling.attach_account(db, ws, acct)
 
 
 def _guardrail(ws: Workspace, key: str, platform: str, default: int) -> int:
@@ -243,6 +250,8 @@ def upsert_connected(
         entity_id=str(acct.id),
         after={"platform": platform, "handle": acct.handle, "scopes": acct.scopes},
     )
+    if created:
+        _join_default_queue(db, ws, acct)
     db.commit()
     return acct
 
@@ -316,6 +325,19 @@ def mark_needs_reauth(db: Session, acct: SocialAccount, reason: str) -> None:
         entity_id=str(acct.id),
         after={"reason": reason[:300]},
     )
+    ws = db.get(Workspace, acct.workspace_id)
+    if ws is not None:
+        from app.services import alerts
+
+        alerts.alert(
+            db,
+            ws,
+            "account_needs_reauth",
+            f"Reconnect {acct.platform} @{acct.handle}",
+            f"{acct.platform} rejected PostPilot's access to @{acct.handle} ({reason[:200]}).\n"
+            "Its posts are paused and resume by themselves after you reconnect it in Accounts.",
+            dedupe=str(acct.id),
+        )
     db.commit()
     log.warning("account.needs_reauth", account_id=str(acct.id), reason=reason)
 

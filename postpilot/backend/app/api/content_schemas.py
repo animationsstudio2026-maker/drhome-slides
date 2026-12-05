@@ -6,8 +6,9 @@ import uuid
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
+from app.core.timeutil import ensure_utc
 from app.db.models import MediaAsset, Post, Publication, SocialAccount
 from app.storage import sign
 
@@ -152,6 +153,14 @@ class PublicationOut(ORM):
     dry_run: bool
     warnings: list[str]
     batch_id: str | None
+    queue_item_id: uuid.UUID | None = None
+    updated_at: datetime
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def etag(self) -> str:
+        """Send back as If-Match when rescheduling (optimistic concurrency)."""
+        return f'"{int(ensure_utc(self.updated_at).timestamp() * 1000)}"'
 
 
 class PostOut(ORM):

@@ -31,7 +31,9 @@ from app.services.workspaces import get_membership
 INSTRUCTIONS = """\
 PostPilot posts short videos and carousels to YouTube Shorts, Instagram and TikTok on a schedule.
 Start with `status` (today vs the daily minimum, what needs attention). Ids are short ids from
-earlier replies. Typical flow: add_content -> write_captions -> change_post(action="post_now").
+earlier replies. Typical flow: add_content -> write_captions -> schedule (queue slots; use
+preview=true first for big batches) or change_post(action="post_now"). get_schedule shows days
+under the minimum; every bulk change returns a batch id that change_post(action="undo") reverts.
 Platform limits are enforced by the server; "deferred" means it will post in the next allowed
 window, so don't retry. Accounts in dry-run never post for real (url starts with dryrun://)."""
 
@@ -184,17 +186,118 @@ def build_server() -> MCPServer:
     def change_post(
         ctx: Context,
         action: Annotated[
-            str, Field(description="post_now | cancel | pause | resume | retry | skip")
+            str,
+            Field(
+                description="post_now | reschedule (needs at) | pause | resume | retry | skip | "
+                "cancel | undo (needs batch: cancels what that batch scheduled)"
+            ),
         ],
-        posts: Annotated[list[str], Field(description="Post ids")],
+        posts: Annotated[list[str] | None, Field(description="Post ids")] = None,
+        batch: Annotated[
+            str | None, Field(description="Batch id from add_content or schedule")
+        ] = None,
         accounts: Annotated[
             list[str] | None,
             Field(description="Account ids; default: all active accounts the post has text for"),
         ] = None,
+        at: Annotated[
+            str | None, Field(description="For reschedule: local time, e.g. 2027-06-08 18:30")
+        ] = None,
         confirm: Annotated[bool, Field(description="Required to cancel several posts")] = False,
     ) -> dict[str, Any]:
-        """Publish now or change publications. Returns state per account and the live URL."""
-        return _run(ctx, lambda oc: ops.change_post(oc, action, posts, accounts, confirm))
+        """Publish now or change publications of posts (or a whole batch)."""
+        return _run(
+            ctx, lambda oc: ops.change_post(oc, action, posts, accounts, confirm, at, batch)
+        )
+
+    @server.tool()
+    def schedule(
+        ctx: Context,
+        posts: Annotated[list[str] | None, Field(description="Post ids, in posting order")] = None,
+        batch: Annotated[str | None, Field(description="Or: every post of this batch")] = None,
+        mode: Annotated[
+            str,
+            Field(
+                description="queue (next open slots, default) | at (exact time) | "
+                "spread (evenly between start and end)"
+            ),
+        ] = "queue",
+        queue: Annotated[
+            str | None, Field(description="Queue name; default queue if empty")
+        ] = None,
+        accounts: Annotated[
+            list[str] | None, Field(description="Account ids; default: the queue's accounts")
+        ] = None,
+        at: Annotated[str | None, Field(description="mode=at: local time")] = None,
+        start: Annotated[str | None, Field(description="mode=spread: local start")] = None,
+        end: Annotated[str | None, Field(description="mode=spread: local end")] = None,
+        min_gap_minutes: Annotated[int, Field(description="mode=spread: minimum gap")] = 60,
+        preview: Annotated[bool, Field(description="Show the plan without saving it")] = False,
+    ) -> dict[str, Any]:
+        """Book posts into slots on every target account. Returns counts per day, a batch id
+        (undo with change_post(action='undo', batch=...)) and any days still under the minimum."""
+        return _run(
+            ctx,
+            lambda oc: ops.schedule(
+                oc, posts, batch, mode, queue, accounts, at, start, end, min_gap_minutes, preview
+            ),
+        )
+
+    @server.tool()
+    def get_schedule(
+        ctx: Context,
+        from_day: Annotated[
+            str | None, Field(description="YYYY-MM-DD (local); default today")
+        ] = None,
+        days: Annotated[int, Field(description="1-31")] = 7,
+        detail: Annotated[bool, Field(description="Also list each item")] = False,
+    ) -> dict[str, Any]:
+        """Calendar summary: planned/minimum per day per platform, days under the minimum,
+        runway in days per account."""
+        return _run(ctx, lambda oc: ops.get_schedule(oc, from_day, days, detail))
+
+    @server.tool()
+    def set_queue(
+        ctx: Context,
+        queue: Annotated[
+            str | None, Field(description="Queue name; default queue if empty")
+        ] = None,
+        slots: Annotated[
+            list[Any] | None,
+            Field(description="Replaces all slots: ['daily 07:30', 'weekdays 13:00', 'Sat 09:30']"),
+        ] = None,
+        offsets: Annotated[
+            dict[str, int] | None,
+            Field(description="Minutes after the slot per platform or account id"),
+        ] = None,
+        accounts: Annotated[
+            list[str] | None, Field(description="Replaces the queue's accounts")
+        ] = None,
+        daily_minimum: Annotated[
+            Any, Field(description="int, or {platform: n} for the queue's accounts")
+        ] = None,
+        warn_above: Annotated[Any, Field(description="int, or {platform: n}")] = None,
+        paused: Annotated[bool | None, Field(description="Pause/resume the queue")] = None,
+        timezone: Annotated[str | None, Field(description="IANA zone, e.g. Europe/London")] = None,
+        create: Annotated[bool, Field(description="Create a new queue named `queue`")] = False,
+    ) -> dict[str, Any]:
+        """View the queue (no other arguments) or change its slots, offsets, accounts, and the
+        accounts' daily minimum / warning level. Queued posts move to fit."""
+        return _run(
+            ctx,
+            lambda oc: ops.set_queue(
+                oc,
+                queue,
+                slots,
+                offsets,
+                accounts,
+                daily_minimum,
+                warn_above,
+                paused,
+                timezone,
+                create,
+            ),
+        )
 
     @server.tool()
     def get_post(

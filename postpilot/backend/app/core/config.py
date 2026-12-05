@@ -58,7 +58,11 @@ class Settings(BaseSettings):
     publish_max_attempts: int = 8  # transient failures before a publication is marked failed
     publish_lease_seconds: int = 15 * 60
     dispatcher_interval_s: float = 30.0
-    missed_slot_grace_minutes: int = 60
+    missed_slot_grace_minutes: int = 60  # later than this, a queued post moves to its next slot
+    coverage_days: int = 7  # the daily-minimum check looks this far ahead
+    runway_alert_days: int = 3
+    # Override platform quota defaults, JSON: {"youtube": {"uploads": 200, "units": 10000}}
+    quota_overrides: dict[str, dict[str, int]] = Field(default_factory=dict)
 
     # --- media ---
     media_root: str = "./media"  # local storage (dev, and scratch space for workers)

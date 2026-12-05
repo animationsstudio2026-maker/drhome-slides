@@ -54,7 +54,7 @@ from app.platforms.base import (
     TransientError,
 )
 from app.services import accounts as accounts_svc
-from app.services import audit, posts
+from app.services import audit, posts, quotas
 from app.services.system import global_kill_switch
 from app.storage import get_storage
 
@@ -309,6 +309,11 @@ def _run(db: Session, pub: Publication, owner: str) -> Outcome:
     pub.dry_run = accounts_svc.is_dry_run(acct)
     try:
         adapter, ctx, save, variant = _prepare(db, pub, post, acct, attempt)
+        if not pub.dry_run and not pub.checkpoint.get("remote_id"):
+            short = quotas.reserve(db, acct.platform, acct.quota_scope_key, pub.id)
+            db.commit()
+            if short:
+                raise RateLimitedError(short.reason, retry_at=short.retry_at, code="quota_used_up")
         if not pub.checkpoint.get("remote_id"):
             pre = adapter.preflight(ctx)
             for w in pre.info.get("warnings", []):
@@ -325,6 +330,8 @@ def _run(db: Session, pub: Publication, owner: str) -> Outcome:
         pub.last_error_code = None
         pub.last_error_message = None
         pub.needs_followup = True
+        if not pub.dry_run:
+            quotas.settle(db, pub.id, success=True)
         save("published", {"remote_id": result.remote_id, "url": result.url})
     except PlatformError as exc:
         return _handle_error(db, pub, post, acct, attempt, exc, log_ctx)
@@ -345,6 +352,8 @@ def _run(db: Session, pub: Publication, owner: str) -> Outcome:
 
 
 Saver = Callable[[str, dict[str, Any]], None]
+# Platform answers meaning "the project's quota is gone until reset" (not a per-channel cap).
+QUOTA_CODES = {"youtube_quotaExceeded", "youtube_dailyLimitExceeded"}
 
 
 def _prepare(
@@ -492,6 +501,10 @@ def _handle_error(
     attempt.http_status = exc.http_status
     attempt.platform_request_id = exc.request_id
     _release(pub)
+    if not pub.dry_run and not pub.checkpoint.get("remote_id"):
+        quotas.settle(db, pub.id, success=False)
+    if isinstance(exc, RateLimitedError) and exc.code in QUOTA_CODES and exc.retry_at:
+        quotas.mark_exhausted(db, acct.platform, acct.quota_scope_key, exc.retry_at)
     if isinstance(exc, RateLimitedError):
         pub.state = PubState.DEFERRED
         pub.next_attempt_at = exc.retry_at or now + timedelta(hours=1)
@@ -551,11 +564,31 @@ def _finish(
                 "reason": pub.state_reason,
             },
         )
+    if result == "failed":
+        _alert_failed(db, pub)
     db.commit()
     log.info("publish.outcome", result=result, detail=detail, **log_ctx)
     if post.status != status_before and post.status == PostStatus.FAILED:
         log.warning("post.failed", post_id=str(post.id))
     return Outcome(str(pub.id), result, detail)
+
+
+def _alert_failed(db: Session, pub: Publication) -> None:
+    from app.services import alerts
+
+    ws = db.get(Workspace, pub.workspace_id)
+    acct = db.get(SocialAccount, pub.social_account_id)
+    if ws is None or acct is None:
+        return
+    alerts.alert(
+        db,
+        ws,
+        "publication_failed",
+        f"A {pub.platform} post failed for @{acct.handle}",
+        f"Reason: {pub.state_reason or pub.last_error_message}\n"
+        "Fix it and press Retry in Posts (or ask Claude to retry it).",
+        dedupe=str(pub.id),
+    )
 
 
 # --- follow-ups: finish verify / first comment after a crash ------------------------------------
@@ -645,7 +678,11 @@ def due_ids(db: Session, limit: int = 500) -> list[uuid.UUID]:
 
 
 def dispatch_once(limit: int = 500) -> int:
+    from app.services import scheduling
+
     with db_session.get_sessionmaker()() as db:
+        if scheduling.handle_missed_slots(db):
+            db.commit()
         followups = followup_ids(db)
         if global_kill_switch(db)["enabled"]:
             ids: list[uuid.UUID] = []

@@ -156,3 +156,50 @@ def test_revoked_token_is_rejected(owner_client, db: Session) -> None:
         headers={"Authorization": f"Bearer {raw}", "Accept": ACCEPT},
     )
     assert r.status_code == 401
+
+
+def test_one_call_fills_a_week_at_3_a_day_and_flags_a_short_day(
+    owner_client, db: Session, sample_video: Path
+) -> None:
+    import time_machine
+
+    from tests.test_schedule_api import MONDAY
+
+    client, h, o = owner_client
+    for p in ("youtube", "instagram", "tiktok"):
+        client.post(f"/api/v1/accounts/connect/{p}", json={}, headers=h)
+    media = upload(client, h, sample_video)
+    m = Mcp(client, agent(db, o))
+    with time_machine.travel(MONDAY, tick=False):  # Monday 05:00 in Los Angeles
+        items = [{"media_id": media["id"], "title": f"Day {i + 1}"} for i in range(20)]
+        batch = m.call("add_content", items=items)["batch"]
+
+        prev = m.call("schedule", batch=batch, preview=True)
+        assert prev["preview"] and prev["booked"] == 60 and "batch" not in prev
+
+        out = m.call("schedule", batch=batch)  # the one call
+        assert out["booked"] == 60 and out["batch"].startswith("b_")
+        days = list(out["per_day"].values())
+        assert days[:6] == [{"tiktok": 3, "instagram": 3, "youtube": 3}] * 6
+        assert days[6] == {"tiktok": 2, "instagram": 2, "youtube": 2}  # 20 posts, not 21
+        assert len(out["short_days"]) == 3 and all("2/3" in d for d in out["short_days"])
+        assert len(json.dumps(out)) < 2048
+
+        sched = m.call("get_schedule")
+        assert len(sched["short"]) == 3 and sched["short"][0].startswith("Sun")
+        assert set(next(iter(sched["days"].values())).values()) == {"3/3"}
+
+        st = m.call("status")
+        assert {r["planned"] for r in st["today"]} == {3}
+        assert len(json.dumps(st)) < 2048
+
+        q = m.call("set_queue")
+        assert q["slots"]["Mon"] == ["07:30", "13:00", "18:30"]
+        q = m.call("set_queue", daily_minimum={"tiktok": 2})
+        tt = next(a for a in q["accounts"] if a["p"] == "tiktok")
+        assert tt["min"] == 2
+        assert len(m.call("get_schedule")["short"]) == 2  # TikTok's Sunday is now enough
+
+        undo = m.call("change_post", action="undo", batch=out["batch"])
+        assert undo["canceled"] == 60
+        assert m.call("get_schedule")["short"]  # everything is short again

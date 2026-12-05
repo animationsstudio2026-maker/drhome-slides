@@ -12,7 +12,18 @@ from sqlalchemy.exc import OperationalError
 
 from app import __version__
 from app.agent import mcp_server
-from app.api.routes import accounts, audit, auth, health, media, posts, system, tokens, workspaces
+from app.api.routes import (
+    accounts,
+    audit,
+    auth,
+    health,
+    media,
+    posts,
+    schedule,
+    system,
+    tokens,
+    workspaces,
+)
 from app.core.config import get_settings
 from app.core.errors import install_error_handlers
 from app.core.ids import uuid7
@@ -113,6 +124,7 @@ def create_app(*, limiter: RateLimiter | None = None) -> FastAPI:
         accounts.router,
         media.router,
         posts.router,
+        schedule.router,
     ):
         app.include_router(r, prefix=API_PREFIX)
     app.state.mcp = mcp_server.mount(app)

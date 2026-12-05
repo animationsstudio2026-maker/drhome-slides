@@ -1,1 +1,1 @@
-from app.workers.tasks import publish, system  # noqa: F401
+from app.workers.tasks import publish, schedule, system  # noqa: F401

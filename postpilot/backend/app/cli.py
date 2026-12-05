@@ -267,6 +267,78 @@ def pub_cmd(
         emit(ops.change_post(oc, action, posts, None, confirm))
 
 
+@app.command("schedule")
+def schedule_cmd(
+    posts: list[str] = typer.Argument(None, help="post ids (in order)"),
+    batch: str | None = typer.Option(None, help="every post of this batch"),
+    mode: str = typer.Option("queue", help="queue | at | spread"),
+    queue: str | None = typer.Option(None),
+    account: list[str] = typer.Option(None, "--account"),
+    at: str | None = typer.Option(None, help="local time for mode=at"),
+    start: str | None = typer.Option(None),
+    end: str | None = typer.Option(None),
+    min_gap: int = typer.Option(60, help="minutes, mode=spread"),
+    preview: bool = typer.Option(False),
+    as_email: str | None = AS,
+) -> None:
+    """Book posts into queue slots (or exact times / spread). --preview shows the plan only."""
+    with op_ctx(as_email) as oc:
+        emit(
+            ops.schedule(
+                oc, posts, batch, mode, queue, account or None, at, start, end, min_gap, preview
+            )
+        )
+
+
+@app.command("calendar")
+def calendar_cmd(
+    from_day: str | None = typer.Option(None, "--from", help="YYYY-MM-DD"),
+    days: int = typer.Option(7),
+    detail: bool = typer.Option(False),
+    as_email: str | None = AS,
+) -> None:
+    """Planned vs minimum per day and platform, short days, runway."""
+    with op_ctx(as_email) as oc:
+        emit(ops.get_schedule(oc, from_day, days, detail))
+
+
+@app.command("queue")
+def queue_cmd(
+    name: str | None = typer.Argument(None),
+    slot: list[str] = typer.Option(None, "--slot", help="'daily 07:30' (repeatable; replaces)"),
+    minimum: int | None = typer.Option(None, "--min", help="daily minimum for its accounts"),
+    paused: bool | None = typer.Option(None, "--paused/--active"),
+    as_email: str | None = AS,
+) -> None:
+    """View or change a queue."""
+    with op_ctx(as_email) as oc:
+        emit(ops.set_queue(oc, name, slot or None, None, None, minimum, None, paused))
+
+
+@app.command("undo")
+def undo_cmd(batch: str, as_email: str | None = AS) -> None:
+    """Undo a batch: cancel what it scheduled that hasn't posted yet."""
+    with op_ctx(as_email) as oc:
+        emit(ops.change_post(oc, "undo", None, batch=batch))
+
+
+@app.command("dispatch-once")
+def dispatch_once_cmd() -> None:
+    """Run one dispatcher tick here (missed slots, due posts) and a coverage check."""
+    from sqlalchemy import select as _select
+
+    from app.db.models import Workspace
+    from app.services import publisher, scheduling
+
+    n = publisher.dispatch_once()
+    cov = {}
+    with db_session.get_sessionmaker()() as db:
+        for ws in db.scalars(_select(Workspace)):
+            cov[str(ws.id)] = scheduling.check_coverage(db, ws)
+            db.commit()
+    emit({"enqueued": n, "coverage": cov})
+
+
 @app.command("post")
 def post_cmd(post: str, as_email: str | None = AS) -> None:
     """One post with its captions and publications."""

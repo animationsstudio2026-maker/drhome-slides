@@ -29,9 +29,10 @@ from app.db.models import (
     SocialAccount,
     Workspace,
 )
+from app.domain.slots import DEFAULT_OFFSETS, default_template
 from app.permissions import Perm
 from app.services import accounts as accounts_svc
-from app.services import audit, media, posts, publisher
+from app.services import audit, media, posts, publisher, scheduling
 from app.services.system import global_kill_switch
 
 SHORT = 10  # hex chars from the random tail of a UUIDv7
@@ -156,6 +157,7 @@ def status(ctx: OpCtx) -> dict[str, Any]:
                 "planned": planned,
                 "min": a.daily_minimum,
                 "short": max(0, a.daily_minimum - planned),
+                "runway_d": scheduling.runway(db, ctx.workspace, a)["days"],
                 **({"state": a.status} if a.status != AccountStatus.ACTIVE else {}),
                 **({"dry": True} if accounts_svc.is_dry_run(a) else {}),
             }
@@ -197,6 +199,7 @@ def status(ctx: OpCtx) -> dict[str, Any]:
         "now": local(ctx, now),
         **({"KILL_SWITCH": True} if ks else {}),
         "today": rows,
+        **({"short_next_7d": short} if (short := _short_days(ctx, days=7)[:8]) else {}),
         "attention": attention,
         "health": {
             "dispatcher_s": _heartbeat_age(db, "dispatcher"),
@@ -301,7 +304,7 @@ def write_captions(
 
 
 # --- publishing -----------------------------------------------------------------------------------
-POST_ACTIONS = ("post_now", "cancel", "pause", "resume", "retry", "skip")
+POST_ACTIONS = ("post_now", "cancel", "pause", "resume", "retry", "skip", "reschedule", "undo")
 
 
 def _target_accounts(ctx: OpCtx, post: Post, accounts: list[str] | None) -> list[SocialAccount]:
@@ -328,19 +331,33 @@ def _target_accounts(ctx: OpCtx, post: Post, accounts: list[str] | None) -> list
 def change_post(
     ctx: OpCtx,
     action: str,
-    posts_refs: list[str],
+    posts_refs: list[str] | None = None,
     accounts: list[str] | None = None,
     confirm: bool = False,
+    at: str | None = None,
+    batch: str | None = None,
 ) -> dict[str, Any]:
     if action not in POST_ACTIONS:
         raise Problem(422, "unknown_action", f"action must be one of {', '.join(POST_ACTIONS)}")
     ctx.need(Perm.PUBLISH_NOW if action == "post_now" else Perm.SCHEDULE_WRITE)
-    if action == "cancel" and len(posts_refs) > 1 and not confirm:
-        raise Problem(
-            409, "confirm_required", f"Cancelling {len(posts_refs)} posts needs confirm=true"
-        )
-    results = []
-    for ref in posts_refs:
+    if action == "undo":
+        if not batch:
+            raise Problem(422, "batch_required", "undo needs batch=<batch id>")
+        res = scheduling.undo_batch(ctx.db, ctx.workspace, batch, ctx.actor)
+        ctx.db.commit()
+        return {"undone": batch, **res}
+    refs = list(posts_refs or [])
+    if batch:
+        refs += [sid(p.id) or "" for p in _batch_posts(ctx, batch)]
+    if not refs:
+        raise Problem(422, "posts_required", "Give posts=[...] or batch=...")
+    if action == "cancel" and len(refs) > 1 and not confirm:
+        raise Problem(409, "confirm_required", f"Cancelling {len(refs)} posts needs confirm=true")
+    when = parse_time(ctx, at) if at else None
+    if action == "reschedule" and when is None:
+        raise Problem(422, "at_required", "reschedule needs at=<local time, e.g. 2027-06-08 18:30>")
+    results: list[dict[str, Any]] = []
+    for ref in refs:
         post = resolve(ctx, Post, ref, "Post")
         post = posts.get_post(ctx.db, ctx.workspace.id, post.id)
         if action == "post_now":
@@ -356,30 +373,371 @@ def change_post(
             pubs = []
             for pub in ctx.db.scalars(q):
                 try:
-                    pubs.append(publisher.change_publication(ctx.db, pub, action, ctx.actor))
+                    if action == "reschedule":
+                        assert when is not None
+                        pubs.append(
+                            scheduling.reschedule(ctx.db, ctx.workspace, pub, when, ctx.actor)
+                        )
+                    else:
+                        pubs.append(publisher.change_publication(ctx.db, pub, action, ctx.actor))
                 except Problem as prob:
                     results.append({"pub": sid(pub.id), "skipped": prob.detail})
+            ctx.db.commit()
         ctx.db.expire_all()
         for pub in pubs:
             fresh = ctx.db.get(Publication, pub.id)
             assert fresh is not None
-            p = fresh
-            row: dict[str, Any] = {
-                "post": sid(p.post_id),
-                "pub": sid(p.id),
+            results.append(_pub_row(ctx, fresh))
+    return {"results": results}
+
+
+def _pub_row(ctx: OpCtx, p: Publication) -> dict[str, Any]:
+    row: dict[str, Any] = {
+        "post": sid(p.post_id),
+        "pub": sid(p.id),
+        "p": p.platform,
+        "state": p.state,
+    }
+    if p.state not in (PubState.PUBLISHED, PubState.PUBLISHING):
+        row["at"] = local(ctx, p.scheduled_at)
+    if p.remote_url:
+        row["url"] = p.remote_url
+    if p.dry_run:
+        row["dry"] = True
+    if p.state_reason and p.state != PubState.PUBLISHED:
+        row["why"] = p.state_reason[:160]
+    if p.warnings:
+        row["warnings"] = p.warnings
+    return row
+
+
+def _batch_posts(ctx: OpCtx, batch: str) -> list[Post]:
+    """Posts created together (add_content) or scheduled together (schedule)."""
+    created = list(
+        ctx.db.scalars(
+            select(Post)
+            .where(Post.workspace_id == ctx.workspace.id, Post.batch_id == batch)
+            .order_by(Post.created_at)
+        )
+    )
+    if created:
+        return created
+    ids = list(
+        dict.fromkeys(
+            ctx.db.scalars(
+                select(Publication.post_id)
+                .where(Publication.workspace_id == ctx.workspace.id, Publication.batch_id == batch)
+                .order_by(Publication.scheduled_at)
+            )
+        )
+    )
+    if not ids:
+        raise Problem(404, "batch_not_found", f"Batch '{batch}' not found")
+    by_id = {p.id: p for p in ctx.db.scalars(select(Post).where(Post.id.in_(ids)))}
+    return [by_id[i] for i in ids]
+
+
+def parse_time(ctx: OpCtx, text: str) -> datetime:
+    """ISO time; without an offset it is read as the workspace's local time."""
+    try:
+        dt = datetime.fromisoformat(text.strip().replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise Problem(
+            422, "bad_time", f"Can't read time '{text}'", hint="Use e.g. 2027-06-08 18:30"
+        ) from exc
+    if dt.tzinfo is None:
+        from app.domain.slots import to_utc
+
+        return to_utc(dt.date(), dt.time(), ctx.tz)
+    return dt
+
+
+# --- scheduling -----------------------------------------------------------------------------------
+def _day_label(d: Any) -> str:
+    return f"{d:%a %m/%d}"
+
+
+def schedule(
+    ctx: OpCtx,
+    posts_refs: list[str] | None = None,
+    batch: str | None = None,
+    mode: str = "queue",
+    queue: str | None = None,
+    accounts: list[str] | None = None,
+    at: str | None = None,
+    start: str | None = None,
+    end: str | None = None,
+    min_gap_minutes: int = 60,
+    preview: bool = False,
+) -> dict[str, Any]:
+    ctx.need(Perm.SCHEDULE_WRITE)
+    refs = list(posts_refs or [])
+    post_list = [
+        posts.get_post(ctx.db, ctx.workspace.id, resolve(ctx, Post, r, "Post").id) for r in refs
+    ]
+    if batch:
+        post_list += _batch_posts(ctx, batch)
+    if not post_list:
+        raise Problem(422, "posts_required", "Give posts=[...] or batch=...")
+    accts = [resolve(ctx, SocialAccount, a, "Account") for a in accounts] if accounts else None
+    if mode == "queue":
+        q = scheduling.get_queue(ctx.db, ctx.workspace, queue)
+        plan = scheduling.plan_queue(ctx.db, ctx.workspace, post_list, q, accts)
+    elif mode == "at":
+        if not at:
+            raise Problem(422, "at_required", "mode=at needs at=<time>")
+        plan = scheduling.plan_at(
+            ctx.db,
+            ctx.workspace,
+            post_list,
+            accts or scheduling.active_accounts(ctx.db, ctx.workspace),
+            parse_time(ctx, at),
+        )
+    elif mode == "spread":
+        if not (start and end):
+            raise Problem(422, "range_required", "mode=spread needs start and end")
+        plan = scheduling.plan_spread(
+            ctx.db,
+            ctx.workspace,
+            post_list,
+            accts or scheduling.active_accounts(ctx.db, ctx.workspace),
+            parse_time(ctx, start),
+            parse_time(ctx, end),
+            min_gap_minutes,
+        )
+    else:
+        raise Problem(422, "unknown_mode", "mode must be queue, at or spread")
+    batch_id = None
+    if preview:
+        ctx.db.rollback()
+    elif plan.assignments:
+        batch_id = scheduling.new_batch_id()
+        scheduling.commit(ctx.db, ctx.workspace, plan, ctx.actor, batch_id=batch_id)
+        ctx.db.commit()
+    per_day: dict[str, Counter[str]] = defaultdict(Counter)
+    for x in sorted(plan.assignments, key=lambda x: x.at):
+        per_day[_day_label(x.at.astimezone(ctx.tz))][x.platform] += 1
+    out: dict[str, Any] = {
+        "preview": preview,
+        "booked": len(plan.assignments),
+        "per_day": {d: dict(c) for d, c in per_day.items()},
+    }
+    if plan.assignments:
+        out["first"] = local(ctx, min(x.at for x in plan.assignments))
+        out["last"] = local(ctx, max(x.at for x in plan.assignments))
+    if batch_id:
+        out["batch"] = batch_id
+        out["undo"] = f"change_post(action='undo', batch='{batch_id}')"
+    if plan.skipped:
+        out["skipped"] = [
+            {"post": sid(x["post"]), "acct": sid(x["account"]), "why": x["why"]}
+            for x in plan.skipped[:10]
+        ]
+        if len(plan.skipped) > 10:
+            out["skipped_more"] = len(plan.skipped) - 10
+    if plan.warnings:
+        out["warnings"] = plan.warnings[:10]
+    if not preview:
+        short = _short_days(ctx, days=7)
+        if short:
+            out["short_days"] = short
+    return out
+
+
+def _short_days(ctx: OpCtx, days: int = 7, start_day: Any = None) -> list[str]:
+    return [
+        f"{_day_label(d.day)} {d.platform} @{d.handle} {d.planned}/{d.minimum}"
+        for d in scheduling.coverage(ctx.db, ctx.workspace, start_day=start_day, days=days)
+        if d.short
+    ][:20]
+
+
+def get_schedule(
+    ctx: OpCtx, from_day: str | None = None, days: int = 7, detail: bool = False
+) -> dict[str, Any]:
+    """Counts per day per platform vs the minimum; items only with detail=True."""
+    ctx.need(Perm.CONTENT_READ)
+    from datetime import date as _date
+
+    days = max(1, min(days, 31))
+    first = _date.fromisoformat(from_day) if from_day else utcnow().astimezone(ctx.tz).date()
+    cov = scheduling.coverage(ctx.db, ctx.workspace, start_day=first, days=days)
+    grid: dict[str, dict[str, str]] = defaultdict(dict)
+    short = []
+    for d in cov:
+        key = (
+            d.platform if d.platform not in grid[_day_label(d.day)] else f"{d.platform}@{d.handle}"
+        )
+        grid[_day_label(d.day)][key] = f"{d.planned}/{d.minimum}"
+        if d.short:
+            short.append(f"{_day_label(d.day)} {d.platform} @{d.handle} {d.planned}/{d.minimum}")
+    out: dict[str, Any] = {"tz": str(ctx.tz), "days": dict(grid), "short": short[:30]}
+    if len(short) > 30:
+        out["short_more"] = len(short) - 30
+    if detail:
+        from app.domain.slots import day_bounds
+
+        lo, _ = day_bounds(first, ctx.tz)
+        _, hi = day_bounds(first + timedelta(days=days - 1), ctx.tz)
+        rows = ctx.db.execute(
+            select(Publication, Post)
+            .join(Post, Post.id == Publication.post_id)
+            .where(
+                Publication.workspace_id == ctx.workspace.id,
+                Publication.scheduled_at >= lo,
+                Publication.scheduled_at < hi,
+                Publication.state.not_in([PubState.CANCELED, PubState.SKIPPED]),
+            )
+            .order_by(Publication.scheduled_at)
+            .limit(200)
+        ).all()
+        out["items"] = [
+            {
+                "at": local(ctx, p.scheduled_at),
                 "p": p.platform,
+                "post": sid(post.id),
+                "title": (post.title_internal or "")[:40],
                 "state": p.state,
             }
-            if p.remote_url:
-                row["url"] = p.remote_url
-            if p.dry_run:
-                row["dry"] = True
-            if p.state_reason and p.state != PubState.PUBLISHED:
-                row["why"] = p.state_reason[:160]
-            if p.warnings:
-                row["warnings"] = p.warnings
-            results.append(row)
-    return {"results": results}
+            for p, post in rows
+        ]
+    runway = {}
+    for a in scheduling.active_accounts(ctx.db, ctx.workspace):
+        runway[f"{a.platform}@{a.handle}"] = scheduling.runway(ctx.db, ctx.workspace, a)["days"]
+    out["runway_days"] = runway
+    return out
+
+
+WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+
+def _queue_view(ctx: OpCtx, q: Any) -> dict[str, Any]:
+    by_day: dict[str, list[str]] = defaultdict(list)
+    for s in q.slots:
+        by_day[WEEKDAYS[s.weekday]].append(s.local_time)
+    accts = scheduling.queue_accounts(ctx.db, q)
+    return {
+        "queue": q.name,
+        "tz": str(scheduling.queue_tz(ctx.workspace, q)),
+        **({"paused": True} if q.paused else {}),
+        "slots": {d: by_day[d] for d in WEEKDAYS if by_day.get(d)},
+        "accounts": [
+            {
+                "id": sid(a.id),
+                "p": a.platform,
+                "handle": a.handle,
+                "offset": scheduling.offset_for(q, a),
+                "min": a.daily_minimum,
+                "warn": a.warn_above,
+            }
+            for a in accts
+        ],
+        "queues": [x.name for x in scheduling.list_queues(ctx.db, ctx.workspace)],
+    }
+
+
+def _parse_slots(slots: list[Any]) -> list[tuple[int, str]]:
+    """Accepts "Mon 07:30", "daily 07:30", "weekdays 07:30", "weekends 09:30" or
+    {"weekday": 0, "time": "07:30"}."""
+    out: list[tuple[int, str]] = []
+    groups = {
+        "daily": range(7),
+        "weekdays": range(5),
+        "weekends": range(5, 7),
+        **{d.lower(): [i] for i, d in enumerate(WEEKDAYS)},
+    }
+    for s in slots:
+        if isinstance(s, dict):
+            out.append((int(s["weekday"]), str(s["time"])))
+            continue
+        word, _, t = str(s).strip().partition(" ")
+        days = groups.get(word.lower()[:8]) or groups.get(word.lower()[:3])
+        if days is None or not t:
+            raise Problem(
+                422,
+                "bad_slot",
+                f"Can't read slot '{s}'",
+                hint="Use e.g. 'Mon 07:30' or 'daily 18:30'",
+            )
+        out.extend((d, t.strip()) for d in days)
+    return out
+
+
+def set_queue(
+    ctx: OpCtx,
+    queue: str | None = None,
+    slots: list[Any] | None = None,
+    offsets: dict[str, int] | None = None,
+    accounts: list[str] | None = None,
+    daily_minimum: dict[str, int] | int | None = None,
+    warn_above: dict[str, int] | int | None = None,
+    paused: bool | None = None,
+    timezone: str | None = None,
+    create: bool = False,
+) -> dict[str, Any]:
+    """View (no changes given) or edit a queue and the accounts' daily minimum / warning level."""
+    changing = any(
+        x is not None
+        for x in (slots, offsets, accounts, daily_minimum, warn_above, paused, timezone)
+    )
+    if changing or create:
+        ctx.need(Perm.SCHEDULE_WRITE)
+    else:
+        ctx.need(Perm.CONTENT_READ)
+    if create:
+        from app.db.models import Queue
+
+        if not queue:
+            raise Problem(422, "name_required", "create=true needs queue=<name>")
+        q = Queue(workspace_id=ctx.workspace.id, name=queue, offsets=dict(DEFAULT_OFFSETS))
+        ctx.db.add(q)
+        ctx.db.flush()
+        ctx.db.refresh(q)
+        if slots is None:
+            slots = [{"weekday": wd, "time": t} for wd, t in default_template()]
+    else:
+        q = scheduling.get_queue(ctx.db, ctx.workspace, queue)
+    moved = 0
+    if changing or create:
+        offs = None
+        if offsets is not None:
+            offs = dict(q.offsets or {})
+            for k, v in offsets.items():
+                key = (
+                    k
+                    if k in ("youtube", "instagram", "tiktok")
+                    else str(resolve(ctx, SocialAccount, k, "Account").id)
+                )
+                offs[key] = int(v)
+        acct_ids = (
+            [resolve(ctx, SocialAccount, a, "Account").id for a in accounts]
+            if accounts is not None
+            else None
+        )
+        scheduling.update_queue(
+            ctx.db,
+            ctx.workspace,
+            q,
+            ctx.actor,
+            timezone=timezone,
+            paused=paused,
+            offsets=offs,
+            slots=_parse_slots(slots) if slots is not None else None,
+            accounts=acct_ids,
+        )
+        for field, val in (("daily_minimum", daily_minimum), ("warn_above", warn_above)):
+            if val is None:
+                continue
+            for a in scheduling.queue_accounts(ctx.db, q):
+                n = val if isinstance(val, int) else val.get(a.platform, val.get(sid(a.id) or ""))
+                if n is not None:
+                    accounts_svc.update_account(ctx.db, a, {field: int(n)}, ctx.actor)
+        moved = scheduling.recompute_queue(ctx.db, ctx.workspace, q)
+        ctx.db.commit()
+    out = _queue_view(ctx, q)
+    if moved:
+        out["moved"] = moved
+    return out
 
 
 def get_post(ctx: OpCtx, post_ref: str) -> dict[str, Any]:

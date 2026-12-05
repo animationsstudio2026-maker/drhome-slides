@@ -24,7 +24,11 @@ def make_celery() -> Celery:
         broker_transport_options={"visibility_timeout": 6 * 3600},
         broker_connection_retry_on_startup=True,
         task_always_eager=s.app_env == "test",
-        task_routes={"publish.*": {"queue": "publish"}, "system.*": {"queue": "default"}},
+        task_routes={
+            "publish.*": {"queue": "publish"},
+            "schedule.*": {"queue": "default"},
+            "system.*": {"queue": "default"},
+        },
         beat_schedule={
             "heartbeat-beat": {"task": "system.beat_heartbeat", "schedule": 30.0},
             "dispatch": {
@@ -32,6 +36,8 @@ def make_celery() -> Celery:
                 "schedule": s.dispatcher_interval_s,
                 "options": {"queue": "dispatch", "expires": s.dispatcher_interval_s},
             },
+            # Daily minimum: fill short days in the next week from the backlog, else alert.
+            "coverage": {"task": "schedule.coverage", "schedule": 3600.0},
         },
     )
     return app

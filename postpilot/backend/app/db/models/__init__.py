@@ -21,6 +21,14 @@ from app.db.models.enums import (
     Role,
     TokenKind,
 )
+from app.db.models.schedule import (
+    Queue,
+    QueueItem,
+    QueueSlot,
+    QueueTarget,
+    QuotaBucket,
+    QuotaLedger,
+)
 from app.db.models.social import OAuthState, SocialAccount
 from app.db.models.system import ApiToken, AppState, AuditLog
 from app.db.models.user import OneTimeToken, User, UserSession
@@ -48,6 +56,12 @@ __all__ = [
     "PubState",
     "Publication",
     "PublishAttempt",
+    "Queue",
+    "QueueItem",
+    "QueueSlot",
+    "QueueTarget",
+    "QuotaBucket",
+    "QuotaLedger",
     "Role",
     "SocialAccount",
     "TokenKind",
