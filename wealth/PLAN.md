@@ -3,6 +3,7 @@ Posts 1-9 (Dec 4-6) are done = content.json carousels 1-9.
 Times (America/Los_Angeles): weekdays 07:30 / 13:00 / 18:30; weekends + Dec 25: 09:30 / 13:30 / 18:30.
 Pillars: P1 how the wealthy think · P2 business & side hustles · P3 money rules · P4 psychology of selling · P5 case studies.
 Hook (slide 1, updated Dec 4 for reach): q = a specific, surprising, TRUE statement or pointed question about the topic (max ~10 words, e.g. "McDonald's isn't really a burger business."), a = a short payoff line (e.g. "Here's what it actually sells"). No more generic "Are you serious about ...?" openers; never repeat a hook. q + " " + a must be <= 90 chars (used as TikTok title). Arrow is drawn automatically.
+Emojis: every new carousel also gets "hook_emoji" (1 emoji, shown above the label on slide 1) and "emojis" (exactly 5, one per idea slide, each matching that slide's idea). Prefer clear pictorial emojis; avoid keycap digits and plain symbols.
 
 | Date | Morning | Afternoon | Evening |
 |---|---|---|---|

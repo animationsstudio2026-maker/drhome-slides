@@ -107,6 +107,25 @@ def progress(d, idx, total):
         x += seg + gap
 
 
+EMOJI = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
+
+
+def emoji(img, ch, cx, cy, size):
+    """Paste a colour emoji centred at (cx, cy) in layout px. Silently skips if unavailable."""
+    if not ch or not os.path.exists(EMOJI): return
+    try:
+        f = ImageFont.truetype(EMOJI, 109)
+        t = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
+        ImageDraw.Draw(t).text((80, 80), ch, font=f, embedded_color=True, anchor="mm")
+        bb = t.getbbox()
+        if not bb: return
+        t = t.crop(bb); k = size * S / max(t.size)
+        t = t.resize((max(1, int(t.width * k)), max(1, int(t.height * k))), Image.LANCZOS)
+        img.alpha_composite(t, (int(cx * S - t.width / 2), int(cy * S - t.height / 2)))
+    except Exception:
+        pass
+
+
 def footer(d, brand):
     if brand and not brand.startswith("@yourhandle"):
         tracked(d, brand.upper(), F(SANS_SB, 24), H - 430, iv(120), track=4)
@@ -115,6 +134,7 @@ def footer(d, brand):
 def hook(c, total, brand, seed):
     img = bg(seed, veins=True, glow=(0.8, 0.12)); d = ImageDraw.Draw(img)
     frame(d); progress(d, 0, total)
+    emoji(img, c.get("hook_emoji"), W / 2, 300, 110)
     tracked(d, c["label"], F(SANS_SB, 28), 400, ga(255), track=7)
     d.line([((W / 2 - 40) * S, 456 * S), ((W / 2 + 40) * S, 456 * S)], fill=ga(200), width=2 * S)
     f, ls, s = fit(d, c["q"], SERIF_B, W - 2 * M - 20, 470, 104)
@@ -128,11 +148,12 @@ def hook(c, total, brand, seed):
     return img
 
 
-def idea(n, head, body, total, brand, seed):
+def idea(n, head, body, total, brand, seed, em=None):
     img = bg(seed + n, glow=(0.15 if n % 2 else 0.85, 0.1)); d = ImageDraw.Draw(img)
     progress(d, n - 1, total)
     d.text((M * S, 360 * S), f"{n:02d}", font=F(SERIF_B, 120), fill=ga(255))
     d.line([(M * S, 530 * S), ((M + 120) * S, 530 * S)], fill=ga(200), width=3 * S)
+    emoji(img, em, W - M - 70, 430, 120)
     fh, lh_, sh = fit(d, head, SERIF_SB, W - 2 * M, 520, 82)
     y = lines(d, lh_, fh, sh, 600, iv(), lh=1.16)
     fb, lb, sb = fit(d, body, SANS, W - 2 * M - 40, 340, 42, lh=1.45)
@@ -145,6 +166,7 @@ def idea(n, head, body, total, brand, seed):
 def takeaway(text, total, brand, seed):
     img = bg(seed + 50, glow=(0.5, 0.35)); d = ImageDraw.Draw(img)
     progress(d, total - 2, total)
+    emoji(img, "💡", W / 2, 430, 100)
     tracked(d, "THE TAKEAWAY", F(SANS_SB, 30), 520, ga(255), track=8)
     f, ls, s = fit(d, text, SERIF_I, W - 2 * M - 100, 520, 74, lh=1.25)
     bh = len(ls) * s * 1.25 + 140
@@ -187,7 +209,9 @@ def main():
         total = len(c["slides"]) + 3
         out = os.path.join(HERE, "output", f"post-{i:02d}"); os.makedirs(out, exist_ok=True)
         imgs = [hook(c, total, brand, i)]
-        imgs += [idea(n, h, b, total, brand, i) for n, (h, b) in enumerate(c["slides"], 2)]
+        ems = c.get("emojis") or [None] * len(c["slides"])
+        imgs += [idea(n, h, b, total, brand, i, ems[n - 2] if n - 2 < len(ems) else None)
+                 for n, (h, b) in enumerate(c["slides"], 2)]
         imgs += [takeaway(c["takeaway"], total, brand, i), final(c, total, brand, i)]
         for k, im in enumerate(imgs, 1): save(im, os.path.join(out, f"{k:02d}.jpg"))
         cap = c["caption"] + "\n\n" + cta
