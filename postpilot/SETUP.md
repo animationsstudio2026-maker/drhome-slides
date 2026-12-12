@@ -264,7 +264,7 @@ A spare computer that stays plugged in works well, even a small one (tested targ
 N3060, 4 GB RAM, 32 GB eMMC). It gets a free public HTTPS address from **Tailscale Funnel**: no
 domain, no router changes.
 
-1. **Install Ubuntu Server 24.04** (wipes the machine). On another computer, write the ISO to a
+1. **Install Ubuntu Server 24.04, or Lubuntu 24.04 if you prefer a point-and-click installer** (wipes the machine). On another computer, write the ISO to a
    USB stick with balenaEtcher or Rufus; boot the laptop from it (Lenovo: F12 or Fn+F12 at power
    on; disable Secure Boot in the BIOS if the stick won't boot). Choose "Ubuntu Server
    (minimized)", use the whole disk, enable "Install OpenSSH server", connect Wi-Fi or Ethernet.

@@ -16,7 +16,8 @@ fi
 
 say "Keep running with the lid closed"
 sudo sed -i -E 's/^#?HandleLidSwitch=.*/HandleLidSwitch=ignore/; s/^#?HandleLidSwitchExternalPower=.*/HandleLidSwitchExternalPower=ignore/; s/^#?HandleLidSwitchDocked=.*/HandleLidSwitchDocked=ignore/' /etc/systemd/logind.conf
-sudo systemctl restart systemd-logind || true
+# Not restarting logind here: on a desktop (e.g. Lubuntu) that would log you out. The lid setting
+# applies after the next reboot; masking the sleep targets below already stops suspending now.
 sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target >/dev/null
 
 say "Docker, git, make, jq"
