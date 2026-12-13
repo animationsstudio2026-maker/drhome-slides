@@ -22,7 +22,7 @@ flock -n 9 || exit 0   # a previous run is still going
 # Only recent files (the Posted/ subfolder and old files are skipped).
 for pattern in "*.txt" "*.mp4" "*.mov"; do
   rclone copy "$REMOTE:$FOLDER" "$INBOX" \
-    --include "$pattern" --exclude "Posted/**" --max-age 3d \
+    --filter "- Posted/**" --filter "+ $pattern" --filter "- *" --max-age 3d \
     --drive-scope drive.readonly --no-traverse --transfers 2 --quiet
 done
 
