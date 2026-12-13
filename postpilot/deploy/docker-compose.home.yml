@@ -13,6 +13,10 @@ x-home-env: &home-env
   STORAGE_BACKEND: local
   # A Celeron re-encodes slowly; renditions are made hours ahead, so speed beats file size.
   FFMPEG_PRESET: ${FFMPEG_PRESET:-veryfast}
+  # No loudness pass: it re-encodes every video (minutes of 100% CPU on a Celeron, which starved the
+  # database). Videos that already meet each platform's rules now post as they are. Set to "true" to
+  # re-enable it on a faster machine.
+  MEDIA_LOUDNORM: "false"
   # Small disk: delete files of posts finished more than 30 days ago (posts and stats stay).
   MEDIA_RETENTION_DAYS: ${MEDIA_RETENTION_DAYS:-30}
   SMTP_HOST: ${SMTP_HOST:-}
