@@ -285,6 +285,29 @@ deleted** to keep the disk free (`MEDIA_RETENTION_DAYS`; posts, links and stats 
 cover the database; the media volume isn't backed up. Platform redirect URIs use the ts.net
 address: `https://<machine>.<tailnet>.ts.net/api/v1/oauth/<platform>/callback`.
 
+## Google Drive -> PostPilot (hands-free)
+
+If another tool or chat saves finished posts in a Google Drive folder (`<name>.mp4` + `<name>.txt`
+side by side), PostPilot can pick them up automatically. Captions may use per-platform sections:
+`TIKTOK CAPTION:`, `INSTAGRAM CAPTION:`, `YOUTUBE TITLE:`, `YOUTUBE DESCRIPTION:` (each platform
+gets its own text, hashtags included), or the plain `Title:` / caption / `#tags` format.
+
+1. **On the laptop:** `sudo apt install -y rclone`.
+2. **Sign in to Google read-only.** Run `rclone config`, choose `n` (new remote), name it `gdrive`,
+   storage `drive`, leave the client id/secret empty, scope `2` (read-only), and answer `n` to
+   "Use auto config?". It prints a command like `rclone authorize "drive" "eyJ..."`: run that on a
+   computer with a browser (install rclone there from rclone.org/downloads), sign in, and paste the
+   token it prints back into the laptop's question.
+3. **Test it:** `rclone lsd gdrive:` lists your Drive folders; `deploy/drive-sync.sh` copies recent
+   files to `inbox/`.
+4. **Add the watch folder once:** `sudo docker compose exec api postpilot watch add /data/inbox`.
+5. **Run it every 5 minutes:** `crontab -e` and add
+   `*/5 * * * * cd /home/duckarmy5678/drhome-slides/postpilot && deploy/drive-sync.sh`.
+
+Nothing in Drive is changed or moved (read-only). Only files from the last 3 days are copied, and a
+file is never imported twice. If an older tool also posts from this folder, turn its posting off
+before PostPilot goes live, or every video posts twice.
+
 ## Backups
 
 `make backup` writes `backups/postpilot-<time>/` with the database (`pg_dump` custom format), a

@@ -266,6 +266,58 @@ def test_watch_folder_file_reaches_a_queue_slot_with_no_clicks(
     assert v["caption"] == "Fold towels like this" and v["hashtags"] == ["laundry"]
 
 
+SECTIONED = """TIKTOK CAPTION:
+No votes yet, so Leo gave the crown to Arlo... What should Leo do next? Comment 1, 2 or 3! #stickman #animation #mistakenidentity
+
+INSTAGRAM CAPTION:
+Part 3! The crown split into two crowns. Comment your number, your vote decides Part 4! #stickman #2danimation #animatedstory #storytime #mistakenidentity
+
+YOUTUBE TITLE:
+The Crown SPLIT and the Duchess Is Our AUNT?! | Not the Prince Part 3
+
+YOUTUBE DESCRIPTION:
+The Duchess has the royal star too. What should Leo do? Comment below! #stickman #animation #animatedstory
+"""
+
+
+def test_sectioned_caption_file_gives_each_platform_its_own_text() -> None:
+    sec = imports.parse_sections(SECTIONED)
+    assert sec is not None and set(sec) == {
+        "tiktok",
+        "instagram",
+        "youtube_title",
+        "youtube_description",
+    }
+    assert sec["tiktok"].endswith("#mistakenidentity") and "Part 4" in sec["instagram"]
+    v = imports._variants({}, imports.parse_caption(SECTIONED), "x")
+    assert set(v) == {"youtube", "instagram", "tiktok"}
+    assert v["youtube"]["title"].startswith("The Crown SPLIT") and len(v["youtube"]["title"]) <= 100
+    assert v["youtube"]["caption"].startswith("The Duchess has the royal star")
+    assert v["tiktok"]["caption"].count("#") == 3 and v["tiktok"]["hashtags"] == []
+    assert imports.parse_sections("Fold towels\n#laundry") is None  # old format still works
+    assert imports.parse_sections("tiktok caption: hi")["tiktok"] == "hi"  # case-insensitive
+
+
+def test_drive_style_pair_becomes_a_post_with_per_platform_text(
+    owner_client, roots: Path, sample_video: Path
+) -> None:
+    client, h, _ = owner_client
+    for p in ("youtube", "instagram", "tiktok"):
+        client.post(f"{V1}/accounts/connect/{p}", json={}, headers=h)
+    client.post(f"{V1}/watch-folders", json={"path": str(roots)}, headers=h)
+    name = "Not-the-Prince-Part3-The-Duchess-Sister"
+    shutil.copy(sample_video, roots / f"{name}.mp4")
+    (roots / f"{name}.txt").write_text(SECTIONED)
+    from app.workers.tasks.media import watch_task
+
+    out = next(iter(watch_task.delay().get().values()))
+    assert out["imported"] == [f"{name}.mp4"] and out["scheduled"] == 3
+    post = client.get(f"{V1}/posts", headers=h).json()[0]
+    by = {x["platform"]: x for x in post["variants"]}
+    assert by["youtube"]["title"].endswith("Not the Prince Part 3")
+    assert "Part 4" in by["instagram"]["caption"] and "Part 4" not in by["tiktok"]["caption"]
+
+
 def test_watch_folder_waits_for_files_to_settle(
     owner_client, roots: Path, sample_video: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

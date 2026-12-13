@@ -194,11 +194,48 @@ def import_url(
 _TAG_LINE = re.compile(r"^\s*(#[\w\d_]+[\s,]*)+$", re.UNICODE)
 
 
+_SECTION = re.compile(
+    r"^\s*(TIKTOK CAPTION|INSTAGRAM CAPTION|YOUTUBE TITLE|YOUTUBE DESCRIPTION)\s*:[ \t]*",
+    re.IGNORECASE | re.MULTILINE,
+)
+_SECTION_KEYS = {
+    "TIKTOK CAPTION": "tiktok",
+    "INSTAGRAM CAPTION": "instagram",
+    "YOUTUBE TITLE": "youtube_title",
+    "YOUTUBE DESCRIPTION": "youtube_description",
+}
+
+
+def parse_sections(text: str) -> dict[str, str] | None:
+    """Per-platform caption files:
+
+        TIKTOK CAPTION:        INSTAGRAM CAPTION:        YOUTUBE TITLE:        YOUTUBE DESCRIPTION:
+
+    Each section runs to the next header. Returns None when the text has none of them.
+    """
+    text = text.replace("\r\n", "\n")
+    marks = list(_SECTION.finditer(text))
+    if not marks:
+        return None
+    out: dict[str, str] = {}
+    for i, m in enumerate(marks):
+        end = marks[i + 1].start() if i + 1 < len(marks) else len(text)
+        body = text[m.end() : end].strip()
+        if body:
+            out[_SECTION_KEYS[m.group(1).upper()]] = body
+    return out or None
+
+
 def parse_caption(text: str) -> dict[str, Any]:
     """caption.txt -> {caption, hashtags, title}. Lines made only of #tags at the end are hashtags.
 
-    An optional first line `Title: ...` sets the YouTube title.
+    An optional first line `Title: ...` sets the YouTube title. A file with TIKTOK CAPTION: /
+    INSTAGRAM CAPTION: / YOUTUBE TITLE: / YOUTUBE DESCRIPTION: sections also returns them as
+    `sections`, and each platform gets its own text exactly as written.
     """
+    sections = parse_sections(text)
+    if sections:
+        return {"caption": "", "hashtags": [], "title": None, "sections": sections}
     lines = text.replace("\r\n", "\n").strip().split("\n")
     title = None
     if lines and lines[0].lower().startswith("title:"):
@@ -229,7 +266,29 @@ def bundle_files(folder: Path) -> dict[str, list[Path]]:
     return out
 
 
+def _section_variants(sec: dict[str, str]) -> dict[str, dict[str, Any]]:
+    """Per-platform text from a sectioned caption file (hashtags stay inside the text)."""
+    out: dict[str, dict[str, Any]] = {}
+    for p in ("tiktok", "instagram"):
+        if sec.get(p):
+            out[p] = {"caption": sec[p], "hashtags": [], "first_comment": None, "options": {}}
+    title = sec.get("youtube_title") or (sec.get("youtube_description") or "").split("\n")[0]
+    if title or sec.get("youtube_description"):
+        out["youtube"] = {
+            "title": title[:100],
+            "caption": sec.get("youtube_description", ""),
+            "hashtags": [],
+            "first_comment": None,
+            "options": {},
+        }
+    return out
+
+
 def _variants(meta: dict[str, Any], cap: dict[str, Any], name: str) -> dict[str, dict[str, Any]]:
+    if cap.get("sections") and not meta.get("caption"):
+        found = _section_variants(cap["sections"])
+        allowed = meta.get("platforms") or PLATFORMS
+        return {p: v for p, v in found.items() if p in allowed}
     base = {
         "caption": meta.get("caption", cap["caption"]),
         "hashtags": meta.get("hashtags", cap["hashtags"]),
