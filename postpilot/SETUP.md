@@ -293,16 +293,22 @@ side by side), PostPilot can pick them up automatically. Captions may use per-pl
 gets its own text, hashtags included), or the plain `Title:` / caption / `#tags` format.
 
 1. **On the laptop:** `sudo apt install -y rclone`.
-2. **Sign in to Google read-only.** Run `rclone config`, choose `n` (new remote), name it `gdrive`,
-   storage `drive`, leave the client id/secret empty, scope `2` (read-only), and answer `n` to
-   "Use auto config?". It prints a command like `rclone authorize "drive" "eyJ..."`: run that on a
-   computer with a browser (install rclone there from rclone.org/downloads), sign in, and paste the
-   token it prints back into the laptop's question.
-3. **Test it:** `rclone lsd gdrive:` lists your Drive folders; `deploy/drive-sync.sh` copies recent
-   files to `inbox/`.
-4. **Add the watch folder once:** `sudo docker compose exec api postpilot watch add /data/inbox`.
-5. **Run it every 5 minutes:** `crontab -e` and add
-   `*/5 * * * * cd /home/duckarmy5678/drhome-slides/postpilot && deploy/drive-sync.sh`.
+2. **Make a service account (a robot login that never expires).** In Google Cloud, in your
+   PostPilot project: enable the **Google Drive API** (APIs & Services -> Library), then
+   **IAM & Admin -> Service accounts -> Create service account** (name `drive-reader`, no roles),
+   open it -> **Keys -> Add key -> Create new key -> JSON**. A file downloads.
+3. **Share the Drive folder with it:** copy the service account's email
+   (`drive-reader@<project>.iam.gserviceaccount.com`), open the Drive folder -> Share -> add that
+   email as **Viewer**.
+4. **Put the key on the laptop:** open the downloaded JSON in Notepad, copy everything, then on the
+   laptop run `nano ~/drive-sa.json`, paste, save (Ctrl+O, Enter, Ctrl+X), and `chmod 600 ~/drive-sa.json`.
+5. **Create the remote** (`<FOLDER_ID>` is the long id at the end of the folder's Drive URL):
+   `rclone config create gdrive drive scope=drive.readonly service_account_file=$HOME/drive-sa.json root_folder_id=<FOLDER_ID>`
+6. **Test it:** `rclone lsf gdrive:` lists the files; `DRIVE_FOLDER= deploy/drive-sync.sh` copies recent
+   ones to `inbox/`.
+7. **Add the watch folder once:** `sudo docker compose exec api postpilot watch add /data/inbox`.
+8. **Run it every 5 minutes:** `crontab -e` and add
+   `*/5 * * * * cd /home/duckarmy5678/drhome-slides/postpilot && DRIVE_FOLDER= deploy/drive-sync.sh`.
 
 Nothing in Drive is changed or moved (read-only). Only files from the last 3 days are copied, and a
 file is never imported twice. If an older tool also posts from this folder, turn its posting off

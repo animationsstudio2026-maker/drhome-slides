@@ -3,13 +3,14 @@
 # PostPilot's watch folder then queues them by itself. Run by cron every 5 minutes (see
 # deploy/drive-setup.md); safe to run by hand. Read-only on Drive: nothing there is changed or moved.
 #
-#   deploy/drive-sync.sh            # uses the rclone remote "gdrive" and the folder "Videos to Post"
+#   deploy/drive-sync.sh            # the rclone remote "gdrive", folder "Videos to Post"
 #   DRIVE_FOLDER="My Folder" deploy/drive-sync.sh
+#   DRIVE_FOLDER= deploy/drive-sync.sh   # the remote already points at the folder (root_folder_id)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 REMOTE="${DRIVE_REMOTE:-gdrive}"
-FOLDER="${DRIVE_FOLDER:-Videos to Post}"
+FOLDER="${DRIVE_FOLDER-Videos to Post}"  # empty is allowed: remote root = the folder
 INBOX="${INBOX_DIR:-$PWD/inbox}"
 KEEP_DAYS="${KEEP_DAYS:-14}"
 mkdir -p "$INBOX"
