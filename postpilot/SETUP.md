@@ -314,6 +314,20 @@ Nothing in Drive is changed or moved (read-only). Only files from the last 3 day
 file is never imported twice. If an older tool also posts from this folder, turn its posting off
 before PostPilot goes live, or every video posts twice.
 
+## Self-heal (home server)
+
+If the worker or beat stops ticking (it can hang after a database hiccup on a small machine),
+`deploy/watchdog.sh` notices through `/health/ready` and restarts just those two containers (at most
+once every 10 minutes; it never touches the database). Install it once, in root's crontab so it can
+run docker:
+
+```
+(sudo crontab -l 2>/dev/null; echo '*/5 * * * * cd /home/duckarmy5678/drhome-slides/postpilot && deploy/watchdog.sh >> /var/log/postpilot-watchdog.log 2>&1') | sudo crontab -
+```
+
+Check it with `sudo crontab -l` and `sudo tail /var/log/postpilot-watchdog.log` (a line appears only
+when it restarted something).
+
 ## Backups
 
 `make backup` writes `backups/postpilot-<time>/` with the database (`pg_dump` custom format), a
