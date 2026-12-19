@@ -1,3 +1,11 @@
+# READ FIRST (owner instructions, Dec 18, 2026) — these override older rules in the task prompt
+- FULLY AUTOMATED: the owner does nothing by hand. Schedule every post with autoPublish TRUE and tiktokData.autoAddMusic TRUE. Never schedule posts that need manual publishing.
+- Saved sounds: no API (TikTok or Metricool) can use the owner's saved/favorite sounds, so TikTok's auto-added recommended music is used.
+- Hooks: do NOT use "Are you serious about ...?" / "Then learn ...". Use the curiosity hook rules below (slide 1 never reveals the lesson).
+- Every carousel: relatable everyday purchase/app/brand, 3D images on every slide (hook_img + visuals), no emoji glyphs, hashtags from the three groups below.
+- Render at most 3 carousels in parallel (memory). Check a contact sheet before pushing.
+- Goal: grow followers (target 1,000). If Metricool analytics are available, note which hooks performed best and do more of those.
+
 # Wealth account plan (Dec 4–31, 2026)
 Posts 1-9 (Dec 4-6) are done = content.json carousels 1-9.
 Times (America/Los_Angeles): weekdays 07:30 / 13:00 / 18:30; weekends + Dec 25: 09:30 / 13:30 / 18:30.
