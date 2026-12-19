@@ -2,8 +2,12 @@
 Posts 1-9 (Dec 4-6) are done = content.json carousels 1-9.
 Times (America/Los_Angeles): weekdays 07:30 / 13:00 / 18:30; weekends + Dec 25: 09:30 / 13:30 / 18:30.
 Pillars: P1 how the wealthy think · P2 business & side hustles · P3 money rules · P4 psychology of selling · P5 case studies.
-Hook (slide 1, updated Dec 4 for reach): q = a specific, surprising, TRUE statement or pointed question about the topic (max ~10 words, e.g. "McDonald's isn't really a burger business."), a = a short payoff line (e.g. "Here's what it actually sells"). No more generic "Are you serious about ...?" openers; never repeat a hook. q + " " + a must be <= 90 chars (used as TikTok title). Arrow is drawn automatically.
-Emojis: every new carousel also gets "hook_emoji" (1 emoji, shown above the label on slide 1) and "emojis" (exactly 5, one per idea slide, each matching that slide's idea). Prefer clear pictorial emojis; avoid keycap digits and plain symbols.
+Hook (slide 1, updated Dec 18): curiosity hook that does NOT reveal the lesson or topic label. Name an everyday thing and open a loop: "Look how the combo makes you want more." / "That free trial you just started? Look closer." / "Never lend family money before you read this." a = short tease, never the answer ("Watch slide 3", "It was never free", "Guess what it was"). No pillar label on slide 1. True claims only, no invented personal stories. q + " " + a <= 90 chars (TikTok title). Never repeat a hook.
+Relatable (updated Dec 18): every carousel ties the lesson to something viewers buy or use daily (cart, combo meal, free trial, phone upgrade, gift card, Spotify Wrapped, gym, delivery apps, streaming). Hook names the everyday thing.
+Visuals (updated Dec 18): every idea slide gets a diagram via "visuals" (5 specs, one per slide). Types: vs {left:[label,value],right:[label,value]}, receipt {title,rows,total}, flow {steps}, check {items:[[bool,text]]}, big {text,sub}, split {parts:[[label,n]]}, timeline {events:[[year,text]]}, notify {time,cards:[[app,msg]]}, cal {title,days,start,hi,mark,note}. Illustrative numbers get the EXAMPLE tag (receipt/split default on; set "example": true on vs/big when numbers are made up). Never present example numbers as real stats.
+Images (updated Dec 18): people learn from pictures. Every carousel gets "hook_img" (1-2 names) and every visual an image: "img" hero (1-3 names) on big/check/receipt/split, or a 3rd element on vs left/right, [text, img] flow steps, [year, text, img] timeline events. Names = files in img/ (Microsoft Fluent 3D, MIT). Never draw brand logos; use a generic object (TV, headphones, disc).
+Research notes (Virlo, 38k slideshows, Aug-Nov 2026; correlations only): 7+ slides beat fewer; 1-20 words per slide beat text-heavy; real images/screenshots beat plain text; comparison and shock/relatable openers beat tutorial promises. Final slide: "Serious about money? Follow to learn more."
+Design (updated Dec 18): modern premium layout, no emoji glyphs; 3D object images instead. Top bar = profile picture (profile.jpg if present, else gold WE monogram) + brand name, no page numbers. Bold gold arrow, no "SWIPE" text.
 
 | Date | Morning | Afternoon | Evening |
 |---|---|---|---|
@@ -34,3 +38,8 @@ Emojis: every new carousel also gets "hook_emoji" (1 emoji, shown above the labe
 | Thu 12/31 | P3 Last day of the year: one money move | P2 Your skills are an asset | P1 Your 2027 money rules [NY 3/3] |
 
 Verify before writing: McDonald's real-estate/rent model, Costco membership fees, Starbucks prepaid balances, Trader Joe's private-label share, Prime buying behavior, 50/30/20 origin, January gym sign-ups, Spotify/Apple/Netflix facts. Frame store-design claims as "designed to", never invent statistics.
+
+Hashtags (updated Dec 18, from the owner): 4-6 per post, 1-2 from each group, rotated so no two posts use the same set.
+- Core niche: #entrepreneur #entrepreneurship #smallbusiness #smallbusinesstok #startup #businesstips
+- Trend-adjacent: #investing #sidehustle #behindthescenes #solopreneur #AItools
+- Reach: #fyp #foryou

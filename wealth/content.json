@@ -2413,6 +2413,2469 @@
     "🛠️",
     "🚀"
    ]
+  },
+  {
+   "label": "WEALTH MINDSET",
+   "q": "That item in your cart is playing a game with you.",
+   "a": "Most people lose it",
+   "slides": [
+    [
+     "The urge peaks fast.",
+     "The 'need it now' feeling often fades within days."
+    ],
+    [
+     "Use the cart as a waiting room.",
+     "Add it, close the app, come back later."
+    ],
+    [
+     "Many items lose their pull.",
+     "If you forgot about it, you didn't need it."
+    ],
+    [
+     "Waiting is a wealth skill.",
+     "People who build wealth practise saying 'not yet'."
+    ],
+    [
+     "The money stays yours.",
+     "Unspent money can become savings or investments."
+    ]
+   ],
+   "takeaway": "Leave every non-essential item in your cart for 48 hours before buying.",
+   "series": null,
+   "caption": "Your cart can wait.",
+   "hashtags": [
+    "#fyp",
+    "#smallbusiness",
+    "#sidehustle",
+    "#foryou"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "See it",
+       "magnifying_glass_tilted_left"
+      ],
+      [
+       "Add to cart",
+       "shopping_cart"
+      ],
+      [
+       "Feel the urge to buy now",
+       "fire"
+      ]
+     ]
+    },
+    {
+     "t": "big",
+     "text": "48h",
+     "sub": "Close the app. Come back in two days.",
+     "img": "hourglass_done"
+    },
+    {
+     "t": "check",
+     "items": [
+      [
+       true,
+       "Still want it after 48h"
+      ],
+      [
+       false,
+       "Forgot it existed"
+      ],
+      [
+       false,
+       "Only wanted the deal"
+      ]
+     ],
+     "img": "thinking_face"
+    },
+    {
+     "t": "vs",
+     "left": [
+      "Impulse",
+      "Buy now",
+      "credit_card"
+     ],
+     "right": [
+      "Wealth habit",
+      "Not yet",
+      "hourglass_done"
+     ]
+    },
+    {
+     "t": "receipt",
+     "title": "Cart, 48h later",
+     "rows": [
+      [
+       "Hoodie",
+       "removed"
+      ],
+      [
+       "Gadget",
+       "removed"
+      ],
+      [
+       "Book",
+       "kept"
+      ]
+     ],
+     "total": [
+      "Money kept",
+      "$85"
+     ],
+     "img": "money_bag"
+    }
+   ],
+   "hook_img": "shopping_cart"
+  },
+  {
+   "label": "PSYCHOLOGY OF SELLING",
+   "q": "Look how the combo makes you want more.",
+   "a": "Watch slide 3",
+   "slides": [
+    [
+     "You wanted a burger.",
+     "The menu shows the meal, so fries and a drink feel included."
+    ],
+    [
+     "A small saving, a bigger bill.",
+     "The combo is often cheaper than separate items, but more than you planned."
+    ],
+    [
+     "Drinks are a big earner.",
+     "Fountain drinks are widely seen as high-margin for restaurants."
+    ],
+    [
+     "Upsizing is one word away.",
+     "'Make it a large?' adds a little each time."
+    ],
+    [
+     "Order what you came for.",
+     "Then ask if the combo still makes sense."
+    ]
+   ],
+   "takeaway": "Next time you order, decide your meal before you look at the combo board.",
+   "series": "Part 3 tomorrow",
+   "caption": "Combos sell more than food. Part 2 of 3.",
+   "hashtags": [
+    "#fyp",
+    "#startup",
+    "#behindthescenes",
+    "#foryou"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "vs",
+     "left": [
+      "You planned",
+      "Burger",
+      "hamburger"
+     ],
+     "right": [
+      "You bought",
+      "Full combo",
+      "french_fries"
+     ]
+    },
+    {
+     "t": "receipt",
+     "title": "Drive-thru",
+     "rows": [
+      [
+       "Burger",
+       "$6.00"
+      ],
+      [
+       "Fries",
+       "$3.00"
+      ],
+      [
+       "Drink",
+       "$2.50"
+      ]
+     ],
+     "total": [
+      "Combo",
+      "$9.50"
+     ],
+     "img": [
+      "hamburger",
+      "french_fries",
+      "cup_with_straw"
+     ]
+    },
+    {
+     "t": "big",
+     "text": "Drinks",
+     "sub": "Widely seen as one of the highest-margin items on the menu",
+     "img": "cup_with_straw"
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Medium combo",
+       "french_fries"
+      ],
+      [
+       "\"Make it a large?\"",
+       "cup_with_straw"
+      ],
+      [
+       "You pay more each time",
+       "coin"
+      ]
+     ]
+    },
+    {
+     "t": "check",
+     "items": [
+      [
+       true,
+       "Decide your order first"
+      ],
+      [
+       true,
+       "Then look at the combo"
+      ],
+      [
+       false,
+       "Upsize by reflex"
+      ]
+     ],
+     "img": "hamburger"
+    }
+   ],
+   "hook_img": [
+    "hamburger",
+    "french_fries"
+   ]
+  },
+  {
+   "label": "SIDE HUSTLES",
+   "q": "Selling your hobby sounds fun until you do this math.",
+   "a": "Slide 2 surprises people",
+   "slides": [
+    [
+     "Fees come off the top.",
+     "Marketplaces like Etsy charge listing and transaction fees."
+    ],
+    [
+     "Your time is a cost.",
+     "Price must cover materials, fees and your hours."
+    ],
+    [
+     "Friends aren't the market.",
+     "Will strangers pay your price?"
+    ],
+    [
+     "Test before you invest.",
+     "Sell a few pieces before buying equipment."
+    ],
+    [
+     "Keep some of it fun.",
+     "Not every project needs a price tag."
+    ]
+   ],
+   "takeaway": "Price one item with materials, fees and your hourly rate before listing it.",
+   "series": null,
+   "caption": "Love it before you sell it.",
+   "hashtags": [
+    "#foryou",
+    "#businesstips",
+    "#sidehustle",
+    "#solopreneur"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "receipt",
+     "title": "One sale",
+     "rows": [
+      [
+       "Price",
+       "$40"
+      ],
+      [
+       "Materials",
+       "-$12"
+      ],
+      [
+       "Platform fees",
+       "-$4"
+      ]
+     ],
+     "total": [
+      "Before your time",
+      "$24"
+     ],
+     "img": "receipt"
+    },
+    {
+     "t": "big",
+     "text": "$24 / 3h",
+     "sub": "That's $8 an hour if one piece takes 3 hours",
+     "example": true,
+     "img": "alarm_clock"
+    },
+    {
+     "t": "vs",
+     "left": [
+      "Friends",
+      "\"I'd buy it!\"",
+      "party_popper"
+     ],
+     "right": [
+      "Strangers",
+      "Actually pay",
+      "dollar_banknote"
+     ]
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Make 5 pieces",
+       "yarn"
+      ],
+      [
+       "List them",
+       "laptop"
+      ],
+      [
+       "Sold? Then invest",
+       "chart_increasing"
+      ]
+     ]
+    },
+    {
+     "t": "split",
+     "parts": [
+      [
+       "Hobby just for you",
+       40
+      ],
+      [
+       "Things you sell",
+       60
+      ]
+     ],
+     "img": "artist_palette"
+    }
+   ],
+   "hook_img": "artist_palette"
+  },
+  {
+   "label": "MONEY RULES",
+   "q": "Never lend family money before you read this.",
+   "a": "Slide 5 is the hard one",
+   "slides": [
+    [
+     "Only lend what you can lose.",
+     "Treat it as money that may not come back."
+    ],
+    [
+     "Say the terms out loud.",
+     "How much, by when, and in what payments."
+    ],
+    [
+     "Write it down.",
+     "A simple note avoids 'I thought you said...'."
+    ],
+    [
+     "A gift can be kinder.",
+     "A smaller gift may cause less tension than a loan."
+    ],
+    [
+     "No is allowed.",
+     "Protecting your own bills is not selfish."
+    ]
+   ],
+   "takeaway": "Set a personal limit for family loans before anyone asks.",
+   "series": null,
+   "caption": "Protect the money and the relationship.",
+   "hashtags": [
+    "#fyp",
+    "#entrepreneur",
+    "#entrepreneurship",
+    "#investing"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "big",
+     "text": "$0",
+     "sub": "Plan as if this is what comes back",
+     "example": false,
+     "img": "money_with_wings"
+    },
+    {
+     "t": "check",
+     "items": [
+      [
+       true,
+       "How much"
+      ],
+      [
+       true,
+       "Repaid by when"
+      ],
+      [
+       true,
+       "In what payments"
+      ]
+     ],
+     "img": "memo"
+    },
+    {
+     "t": "receipt",
+     "title": "Family loan note",
+     "rows": [
+      [
+       "Amount",
+       "$500"
+      ],
+      [
+       "Monthly",
+       "$100"
+      ],
+      [
+       "Done by",
+       "May"
+      ]
+     ],
+     "total": [
+      "Signed",
+      "Both"
+     ],
+     "img": "scroll"
+    },
+    {
+     "t": "vs",
+     "left": [
+      "Loan",
+      "$500 + tension",
+      "warning"
+     ],
+     "right": [
+      "Gift",
+      "$150, no strings",
+      "wrapped_gift"
+     ]
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Your bills",
+       "house"
+      ],
+      [
+       "Your savings",
+       "bank"
+      ],
+      [
+       "Then help others",
+       "wrapped_gift"
+      ]
+     ]
+    }
+   ],
+   "hook_img": "money_with_wings"
+  },
+  {
+   "label": "PSYCHOLOGY OF SELLING",
+   "q": "That 'free trial' you just started? Look closer.",
+   "a": "It was never free",
+   "slides": [
+    [
+     "They ask for your card upfront.",
+     "So paying needs no action from you."
+    ],
+    [
+     "You forget the end date.",
+     "The trial ends quietly and billing starts."
+    ],
+    [
+     "Small monthly prices feel harmless.",
+     "A few dollars a month adds up over a year."
+    ],
+    [
+     "Cancelling takes extra steps.",
+     "Every step keeps some people paying."
+    ],
+    [
+     "Beat it on day one.",
+     "Set a reminder the moment you sign up."
+    ]
+   ],
+   "takeaway": "Set a calendar reminder 2 days before every free trial ends.",
+   "series": null,
+   "caption": "Free trials aren't free. Part 3 of 3.",
+   "hashtags": [
+    "#fyp",
+    "#entrepreneur",
+    "#smallbusiness",
+    "#behindthescenes",
+    "#foryou"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "notify",
+     "time": "Day 1",
+     "cards": [
+      [
+       "Streaming app",
+       "Free trial started. Card saved."
+      ],
+      [
+       "Calendar",
+       "No reminder set"
+      ]
+     ]
+    },
+    {
+     "t": "cal",
+     "title": "Your free trial",
+     "days": 30,
+     "start": 2,
+     "hi": [
+      1
+     ],
+     "mark": 30,
+     "note": "Day 30: billing starts automatically"
+    },
+    {
+     "t": "receipt",
+     "title": "A year of it",
+     "rows": [
+      [
+       "$9.99 x 12",
+       "$119.88"
+      ]
+     ],
+     "total": [
+      "Per year",
+      "$119.88"
+     ],
+     "img": "credit_card"
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Settings",
+       "gear"
+      ],
+      [
+       "Manage plan",
+       "mobile_phone"
+      ],
+      [
+       "Are you sure?",
+       "warning"
+      ],
+      [
+       "Cancel",
+       "cross_mark"
+      ]
+     ]
+    },
+    {
+     "t": "notify",
+     "time": "Day 28",
+     "cards": [
+      [
+       "Reminder",
+       "Trial ends in 2 days. Keep or cancel?"
+      ]
+     ]
+    }
+   ],
+   "hook_img": "credit_card"
+  },
+  {
+   "label": "CASE STUDY",
+   "q": "Netflix's first product fit in your mailbox.",
+   "a": "Guess what it was",
+   "slides": [
+    [
+     "Founded in 1997.",
+     "Rent movies online, get discs in the mail."
+    ],
+    [
+     "Then a monthly plan.",
+     "A flat fee for DVD rentals by mail."
+    ],
+    [
+     "No late fees.",
+     "Keeping a disc longer just delayed the next one."
+    ],
+    [
+     "It sold convenience.",
+     "No trip to the video store."
+    ],
+    [
+     "The mailbox was a bridge.",
+     "DVDs built the customer base for what came next."
+    ]
+   ],
+   "takeaway": "Write down what problem your favourite app really solves for you.",
+   "series": "Part 2 tomorrow",
+   "caption": "From mailbox to your TV. Part 1 of 2.",
+   "hashtags": [
+    "#foryou",
+    "#entrepreneur",
+    "#smallbusinesstok",
+    "#behindthescenes"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "timeline",
+     "events": [
+      [
+       "1997",
+       "Netflix is founded",
+       "light_bulb"
+      ],
+      [
+       "1998",
+       "Online DVD rental by mail",
+       "dvd"
+      ]
+     ]
+    },
+    {
+     "t": "vs",
+     "left": [
+      "Pay per rental",
+      "Each movie",
+      "ticket"
+     ],
+     "right": [
+      "Monthly plan",
+      "One flat fee",
+      "spiral_calendar"
+     ]
+    },
+    {
+     "t": "vs",
+     "left": [
+      "Video store",
+      "Late fees",
+      "stop_sign"
+     ],
+     "right": [
+      "By mail",
+      "No late fees",
+      "envelope"
+     ]
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Pick online",
+       "laptop"
+      ],
+      [
+       "Disc arrives",
+       "envelope"
+      ],
+      [
+       "Watch",
+       "television"
+      ],
+      [
+       "Mail it back",
+       "open_mailbox_with_raised_flag"
+      ]
+     ]
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "DVD members",
+       "dvd"
+      ],
+      [
+       "Trust and data",
+       "bar_chart"
+      ],
+      [
+       "Streaming",
+       "television"
+      ]
+     ]
+    }
+   ],
+   "hook_img": "open_mailbox_with_raised_flag"
+  },
+  {
+   "label": "WEALTH MINDSET",
+   "q": "Your phone isn't old. Look how they made you think it is.",
+   "a": "Swipe",
+   "slides": [
+    [
+     "Launches are built to excite you.",
+     "New colours and features make your phone feel old."
+    ],
+    [
+     "Ask what changes for you.",
+     "Will it change your day, or just your case?"
+    ],
+    [
+     "Enough frees your money.",
+     "Skipping one upgrade cycle keeps that money working."
+    ],
+    [
+     "Comparison moves the line.",
+     "Someone will always have the newer model."
+    ],
+    [
+     "Enough is not settling.",
+     "It means spending on what actually matters to you."
+    ]
+   ],
+   "takeaway": "Write down what your current phone can't do before you consider an upgrade.",
+   "series": null,
+   "caption": "Know your enough.",
+   "hashtags": [
+    "#fyp",
+    "#entrepreneur",
+    "#startup",
+    "#investing"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Launch event",
+       "sparkles"
+      ],
+      [
+       "New colours",
+       "artist_palette"
+      ],
+      [
+       "Your phone feels old",
+       "mobile_phone"
+      ]
+     ]
+    },
+    {
+     "t": "check",
+     "items": [
+      [
+       true,
+       "Battery still lasts"
+      ],
+      [
+       true,
+       "Apps still run"
+      ],
+      [
+       false,
+       "Only the case looks new"
+      ]
+     ],
+     "img": "mobile_phone"
+    },
+    {
+     "t": "receipt",
+     "title": "Skip one upgrade",
+     "rows": [
+      [
+       "New phone",
+       "$1,000"
+      ],
+      [
+       "Kept old one",
+       "$0"
+      ]
+     ],
+     "total": [
+      "Kept",
+      "$1,000"
+     ],
+     "img": "money_bag"
+    },
+    {
+     "t": "vs",
+     "left": [
+      "Newer model",
+      "Every year",
+      "repeat_button"
+     ],
+     "right": [
+      "Your line",
+      "Works = enough",
+      "check_mark_button"
+     ]
+    },
+    {
+     "t": "split",
+     "parts": [
+      [
+       "Needs",
+       50
+      ],
+      [
+       "What matters to you",
+       30
+      ],
+      [
+       "Upgrades",
+       20
+      ]
+     ],
+     "img": "gem_stone"
+    }
+   ],
+   "hook_img": "mobile_phone"
+  },
+  {
+   "label": "SIDE HUSTLES",
+   "q": "Someone is getting paid for the videos you scroll past.",
+   "a": "It could be you",
+   "slides": [
+    [
+     "Short-form video editing.",
+     "Brands and creators need a steady stream of content."
+    ],
+    [
+     "Writing captions that sell.",
+     "Every post, ad and product page needs words."
+    ],
+    [
+     "Using AI tools well.",
+     "Knowing how to use AI can save clients hours."
+    ],
+    [
+     "Basic bookkeeping.",
+     "Small shops need someone to keep their numbers clean."
+    ],
+    [
+     "Learn by doing.",
+     "Make three sample projects before you pitch anyone."
+    ]
+   ],
+   "takeaway": "Pick one skill and finish your first sample project within 14 days.",
+   "series": null,
+   "caption": "Your scrolling can become a skill.",
+   "hashtags": [
+    "#fyp",
+    "#entrepreneur",
+    "#businesstips",
+    "#AItools",
+    "#sidehustle",
+    "#foryou"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Raw clips",
+       "video_camera"
+      ],
+      [
+       "Cuts + captions",
+       "scissors"
+      ],
+      [
+       "Posted video",
+       "mobile_phone"
+      ]
+     ]
+    },
+    {
+     "t": "vs",
+     "left": [
+      "Bland",
+      "\"Buy our product\"",
+      "page_with_curl"
+     ],
+     "right": [
+      "Selling",
+      "\"Your mornings, fixed\"",
+      "hot_beverage"
+     ]
+    },
+    {
+     "t": "vs",
+     "left": [
+      "Manual",
+      "3 hours",
+      "stopwatch"
+     ],
+     "right": [
+      "With AI tools",
+      "1 hour",
+      "robot"
+     ],
+     "example": true
+    },
+    {
+     "t": "receipt",
+     "title": "Shop's month",
+     "rows": [
+      [
+       "Sales",
+       "logged"
+      ],
+      [
+       "Expenses",
+       "sorted"
+      ],
+      [
+       "Receipts",
+       "matched"
+      ]
+     ],
+     "total": [
+      "Books",
+      "Clean"
+     ],
+     "example": false,
+     "img": "ledger"
+    },
+    {
+     "t": "check",
+     "items": [
+      [
+       true,
+       "Sample project 1"
+      ],
+      [
+       true,
+       "Sample project 2"
+      ],
+      [
+       true,
+       "Sample project 3"
+      ]
+     ],
+     "img": "briefcase"
+    }
+   ],
+   "hook_img": "video_camera"
+  },
+  {
+   "label": "CASE STUDY",
+   "q": "Netflix put its own business at risk. On purpose.",
+   "a": "See why it worked",
+   "slides": [
+    [
+     "2007: streaming arrives.",
+     "Members could start watching online."
+    ],
+    [
+     "It competed with itself.",
+     "Streaming threatened the DVD business that built it."
+    ],
+    [
+     "2013: original shows.",
+     "House of Cards marked a big push into making its own content."
+    ],
+    [
+     "From store to studio.",
+     "Owning shows means relying less on other studios."
+    ],
+    [
+     "The lesson.",
+     "Change before you are forced to."
+    ]
+   ],
+   "takeaway": "Ask what you'd do if your main source of income disappeared next year.",
+   "series": null,
+   "caption": "Change before you must. Part 2 of 2.",
+   "hashtags": [
+    "#foryou",
+    "#entrepreneurship",
+    "#smallbusiness",
+    "#behindthescenes"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "timeline",
+     "events": [
+      [
+       "1997",
+       "DVDs by mail",
+       "dvd"
+      ],
+      [
+       "2007",
+       "Streaming arrives",
+       "television"
+      ],
+      [
+       "2013",
+       "Original shows",
+       "clapper_board"
+      ]
+     ]
+    },
+    {
+     "t": "vs",
+     "left": [
+      "Old business",
+      "DVDs",
+      "dvd"
+     ],
+     "right": [
+      "New business",
+      "Streaming",
+      "television"
+     ]
+    },
+    {
+     "t": "big",
+     "text": "2013",
+     "sub": "House of Cards: a big push into making its own shows",
+     "img": "clapper_board"
+    },
+    {
+     "t": "vs",
+     "left": [
+      "Store",
+      "Licenses shows",
+      "label"
+     ],
+     "right": [
+      "Studio",
+      "Owns shows",
+      "video_camera"
+     ]
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Spot the change",
+       "magnifying_glass_tilted_left"
+      ],
+      [
+       "Move early",
+       "rocket"
+      ],
+      [
+       "Stay ahead",
+       "trophy"
+      ]
+     ]
+    }
+   ],
+   "hook_img": "television"
+  },
+  {
+   "label": "WEALTH MINDSET",
+   "q": "That gift you put on a credit card is still getting pricier.",
+   "a": "Slide 2 explains",
+   "slides": [
+    [
+     "Interest grows the price.",
+     "A balance you carry keeps getting more expensive."
+    ],
+    [
+     "The joy fades first.",
+     "The bill can last longer than the excitement."
+    ],
+    [
+     "Time beats things.",
+     "Shared moments are often remembered longest."
+    ],
+    [
+     "Set a number next year.",
+     "Decide the gift budget before December."
+    ],
+    [
+     "Start January lighter.",
+     "Fewer bills means more choices."
+    ]
+   ],
+   "takeaway": "Write next year's holiday budget today and start a small monthly gift fund.",
+   "series": null,
+   "caption": "Merry Christmas. Spend wisely.",
+   "hashtags": [
+    "#fyp",
+    "#entrepreneurship",
+    "#smallbusinesstok",
+    "#investing"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Gift on card",
+       "credit_card"
+      ],
+      [
+       "Balance carried",
+       "calendar"
+      ],
+      [
+       "Interest added",
+       "chart_increasing"
+      ],
+      [
+       "Gift costs more",
+       "wrapped_gift"
+      ]
+     ]
+    },
+    {
+     "t": "vs",
+     "left": [
+      "Excitement",
+      "Days",
+      "party_popper"
+     ],
+     "right": [
+      "Payments",
+      "Months",
+      "spiral_calendar"
+     ]
+    },
+    {
+     "t": "check",
+     "items": [
+      [
+       true,
+       "Shared dinner"
+      ],
+      [
+       true,
+       "Time together"
+      ],
+      [
+       false,
+       "Another gadget"
+      ]
+     ],
+     "img": "christmas_tree"
+    },
+    {
+     "t": "cal",
+     "title": "Holiday fund",
+     "days": 12,
+     "start": 0,
+     "hi": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "mark": 12,
+     "note": "A little each month, paid in cash by December"
+    },
+    {
+     "t": "vs",
+     "left": [
+      "January",
+      "Bills",
+      "receipt"
+     ],
+     "right": [
+      "January",
+      "Choices",
+      "key"
+     ]
+    }
+   ],
+   "hook_img": "wrapped_gift"
+  },
+  {
+   "label": "PSYCHOLOGY OF SELLING",
+   "q": "Look what after-Christmas sales are really after.",
+   "a": "It's in your wallet",
+   "slides": [
+    [
+     "The timing is deliberate.",
+     "Many shoppers have gift cards and cash right now."
+    ],
+    [
+     "'Free' money spends easier.",
+     "A gift card doesn't feel like your money."
+    ],
+    [
+     "Returns bring you back in.",
+     "You came to exchange, you leave with more."
+    ],
+    [
+     "Countdowns push speed.",
+     "'Ends tonight' leaves no time to think."
+    ],
+    [
+     "Shop with a list.",
+     "If it wasn't on it before the sale, skip it."
+    ]
+   ],
+   "takeaway": "Write a three-item list before you open any after-Christmas sale.",
+   "series": null,
+   "caption": "The sale was planned. Plan too.",
+   "hashtags": [
+    "#fyp",
+    "#entrepreneurship",
+    "#startup",
+    "#behindthescenes",
+    "#foryou"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "cal",
+     "title": "December",
+     "days": 31,
+     "start": 0,
+     "hi": [
+      25
+     ],
+     "mark": 26,
+     "note": "Dec 26: sales meet gift cards"
+    },
+    {
+     "t": "vs",
+     "left": [
+      "Your cash",
+      "Feels real",
+      "dollar_banknote"
+     ],
+     "right": [
+      "Gift card",
+      "Feels free",
+      "credit_card"
+     ]
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Return a gift",
+       "package"
+      ],
+      [
+       "Walk past deals",
+       "label"
+      ],
+      [
+       "Leave with more",
+       "shopping_bags"
+      ]
+     ]
+    },
+    {
+     "t": "big",
+     "text": "Ends tonight",
+     "sub": "Urgency leaves no time to think",
+     "img": "alarm_clock"
+    },
+    {
+     "t": "check",
+     "items": [
+      [
+       true,
+       "Winter boots"
+      ],
+      [
+       true,
+       "Headphones"
+      ],
+      [
+       false,
+       "Anything not on the list"
+      ]
+     ],
+     "img": "memo"
+    }
+   ],
+   "hook_img": "shopping_bags"
+  },
+  {
+   "label": "MONEY RULES",
+   "q": "Got cash for Christmas? Don't touch it yet.",
+   "a": "Do this first",
+   "slides": [
+    [
+     "Don't spend it on day one.",
+     "Let it sit for a few days."
+    ],
+    [
+     "Pay down costly debt.",
+     "High-interest balances usually cost more than savings earn."
+    ],
+    [
+     "Top up your emergency fund.",
+     "A cushion makes January calmer."
+    ],
+    [
+     "Keep a fun slice.",
+     "A small planned treat keeps the plan realistic."
+    ],
+    [
+     "Write the split down.",
+     "For example: debt, savings, fun."
+    ]
+   ],
+   "takeaway": "Decide your written split for gift money before you spend any of it.",
+   "series": null,
+   "caption": "Give gift money a job.",
+   "hashtags": [
+    "#foryou",
+    "#entrepreneurship",
+    "#businesstips",
+    "#investing",
+    "#sidehustle"
+   ],
+   "nfa": true,
+   "visuals": [
+    {
+     "t": "cal",
+     "title": "Cash gift",
+     "days": 7,
+     "start": 0,
+     "hi": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "mark": 7,
+     "note": "Wait a few days before spending"
+    },
+    {
+     "t": "vs",
+     "left": [
+      "Card interest",
+      "Grows",
+      "chart_increasing"
+     ],
+     "right": [
+      "Paid off",
+      "Stops",
+      "check_mark_button"
+     ]
+    },
+    {
+     "t": "big",
+     "text": "Cushion",
+     "sub": "An emergency fund turns surprises into inconveniences",
+     "img": "shield"
+    },
+    {
+     "t": "split",
+     "parts": [
+      [
+       "Debt",
+       50
+      ],
+      [
+       "Savings",
+       30
+      ],
+      [
+       "Fun",
+       20
+      ]
+     ],
+     "img": "dollar_banknote"
+    },
+    {
+     "t": "receipt",
+     "title": "$200 gift",
+     "rows": [
+      [
+       "Debt",
+       "$100"
+      ],
+      [
+       "Savings",
+       "$60"
+      ],
+      [
+       "Fun",
+       "$40"
+      ]
+     ],
+     "total": [
+      "Total",
+      "$200"
+     ],
+     "img": "wrapped_gift"
+    }
+   ],
+   "hook_img": "dollar_banknote"
+  },
+  {
+   "label": "MONEY RULES",
+   "q": "Open your bank app. Be honest about 2026.",
+   "a": "Most people avoid this",
+   "slides": [
+    [
+     "Download your statements.",
+     "Bank and card, the whole year if you can."
+    ],
+    [
+     "Sort into a few buckets.",
+     "Rent, food, delivery, shopping, subscriptions, fun."
+    ],
+    [
+     "Find your top three.",
+     "Where did most of it really go?"
+    ],
+    [
+     "No guilt, just data.",
+     "The goal is clarity, not punishment."
+    ],
+    [
+     "Pick one leak.",
+     "Choose one category to cut in 2027."
+    ]
+   ],
+   "takeaway": "Block one hour this weekend to sort your 2026 spending into buckets.",
+   "series": "Part 2 tomorrow",
+   "caption": "Clarity first. Part 1 of 3.",
+   "hashtags": [
+    "#fyp",
+    "#smallbusiness",
+    "#smallbusinesstok",
+    "#investing"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "notify",
+     "time": "2026",
+     "cards": [
+      [
+       "Bank",
+       "Statements: Jan to Dec ready"
+      ],
+      [
+       "Card",
+       "Download yearly summary"
+      ]
+     ]
+    },
+    {
+     "t": "split",
+     "parts": [
+      [
+       "Rent",
+       45
+      ],
+      [
+       "Food + delivery",
+       25
+      ],
+      [
+       "Shopping",
+       15
+      ],
+      [
+       "Other",
+       15
+      ]
+     ],
+     "img": "bar_chart"
+    },
+    {
+     "t": "check",
+     "items": [
+      [
+       true,
+       "1. Rent"
+      ],
+      [
+       true,
+       "2. Food + delivery"
+      ],
+      [
+       true,
+       "3. Shopping"
+      ]
+     ],
+     "img": "trophy"
+    },
+    {
+     "t": "vs",
+     "left": [
+      "Guilt",
+      "\"I'm bad with money\"",
+      "face_screaming_in_fear"
+     ],
+     "right": [
+      "Data",
+      "\"Here's what happened\"",
+      "bar_chart"
+     ]
+    },
+    {
+     "t": "big",
+     "text": "1 leak",
+     "sub": "Pick one category to cut in 2027",
+     "img": "magnifying_glass_tilted_left"
+    }
+   ],
+   "hook_img": "bank"
+  },
+  {
+   "label": "PSYCHOLOGY OF SELLING",
+   "q": "Look how 'free returns' get you to keep stuff.",
+   "a": "Slide 3 is sneaky",
+   "slides": [
+    [
+     "Low risk feels like a yes.",
+     "'I can always return it' speeds up checkout."
+    ],
+    [
+     "Then it sits in the bag.",
+     "Returning feels like a chore, so many items stay."
+    ],
+    [
+     "Owning changes how you feel.",
+     "Once it's yours, it can feel worth keeping."
+    ],
+    [
+     "Return windows close quietly.",
+     "Life gets busy and the deadline passes."
+    ],
+    [
+     "Buy like returns don't exist.",
+     "Only check out if you'd keep it today."
+    ]
+   ],
+   "takeaway": "Set a phone reminder for every return deadline on items you're unsure about.",
+   "series": null,
+   "caption": "Easy returns are a sales tool.",
+   "hashtags": [
+    "#fyp",
+    "#smallbusiness",
+    "#startup",
+    "#behindthescenes",
+    "#foryou"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "\"Free returns\"",
+       "label"
+      ],
+      [
+       "Risk feels low",
+       "shield"
+      ],
+      [
+       "You check out faster",
+       "shopping_cart"
+      ]
+     ]
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Package arrives",
+       "package"
+      ],
+      [
+       "Doesn't fit",
+       "coat"
+      ],
+      [
+       "Bag sits by the door",
+       "shopping_bags"
+      ]
+     ]
+    },
+    {
+     "t": "vs",
+     "left": [
+      "In the store",
+      "\"Maybe\"",
+      "coat"
+     ],
+     "right": [
+      "In your closet",
+      "\"Mine\"",
+      "house"
+     ]
+    },
+    {
+     "t": "cal",
+     "title": "Return window",
+     "days": 30,
+     "start": 3,
+     "hi": [
+      1
+     ],
+     "mark": 30,
+     "note": "Day 30: window closes"
+    },
+    {
+     "t": "check",
+     "items": [
+      [
+       true,
+       "I'd keep it today"
+      ],
+      [
+       false,
+       "I'll return it if..."
+      ],
+      [
+       false,
+       "It was on sale"
+      ]
+     ],
+     "img": "coat"
+    }
+   ],
+   "hook_img": "package"
+  },
+  {
+   "label": "WEALTH MINDSET",
+   "q": "Spotify Wrapped showed your music. This shows your money.",
+   "a": "Try it",
+   "slides": [
+    [
+     "Your top category.",
+     "Where did most of your money go?"
+    ],
+    [
+     "Your best move.",
+     "One money decision you're proud of."
+    ],
+    [
+     "Your biggest regret.",
+     "One purchase you'd undo, facts only."
+    ],
+    [
+     "Your net worth change.",
+     "What you own minus what you owe, versus January."
+    ],
+    [
+     "Your 2027 headliners.",
+     "Three money priorities for next year."
+    ]
+   ],
+   "takeaway": "Write your own one-page Money Wrapped for 2026 this weekend.",
+   "series": null,
+   "caption": "Wrap your money year.",
+   "hashtags": [
+    "#foryou",
+    "#smallbusiness",
+    "#businesstips",
+    "#solopreneur"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "split",
+     "parts": [
+      [
+       "Rent",
+       45
+      ],
+      [
+       "Food",
+       25
+      ],
+      [
+       "Shopping",
+       15
+      ],
+      [
+       "Fun",
+       15
+      ]
+     ],
+     "img": "musical_notes"
+    },
+    {
+     "t": "big",
+     "text": "Best move",
+     "sub": "One money decision you're proud of",
+     "img": "trophy"
+    },
+    {
+     "t": "big",
+     "text": "Regret",
+     "sub": "One purchase you'd undo",
+     "img": "receipt"
+    },
+    {
+     "t": "receipt",
+     "title": "Net worth",
+     "rows": [
+      [
+       "You own",
+       "$8,000"
+      ],
+      [
+       "You owe",
+       "-$3,000"
+      ]
+     ],
+     "total": [
+      "Net worth",
+      "$5,000"
+     ],
+     "img": "chart_increasing"
+    },
+    {
+     "t": "check",
+     "items": [
+      [
+       true,
+       "1. Emergency fund"
+      ],
+      [
+       true,
+       "2. Pay off card"
+      ],
+      [
+       true,
+       "3. Start investing"
+      ]
+     ],
+     "img": "bullseye"
+    }
+   ],
+   "hook_img": "headphone"
+  },
+  {
+   "label": "MONEY RULES",
+   "q": "Check your statement. Something is charging you for nothing.",
+   "a": "Find it in 5 minutes",
+   "slides": [
+    [
+     "Search your statements.",
+     "Look for every charge that repeats."
+    ],
+    [
+     "Check your phone's app store.",
+     "Many subscriptions bill through it."
+    ],
+    [
+     "Ask one question.",
+     "Did I use this in the last 30 days?"
+    ],
+    [
+     "Rotate streaming.",
+     "Keep one at a time and switch when you finish a show."
+    ],
+    [
+     "Note annual renewals.",
+     "Yearly plans can surprise you later."
+    ]
+   ],
+   "takeaway": "Cancel at least one subscription you haven't used in the last month.",
+   "series": "Part 3 tomorrow",
+   "caption": "Stop paying for nothing. Part 2 of 3.",
+   "hashtags": [
+    "#fyp",
+    "#smallbusinesstok",
+    "#startup",
+    "#sidehustle"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "receipt",
+     "title": "Card statement",
+     "rows": [
+      [
+       "Streaming",
+       "$15.49"
+      ],
+      [
+       "Music",
+       "$11.99"
+      ],
+      [
+       "App",
+       "$4.99"
+      ],
+      [
+       "Cloud",
+       "$2.99"
+      ]
+     ],
+     "total": [
+      "Monthly",
+      "$35.46"
+     ],
+     "img": "receipt"
+    },
+    {
+     "t": "notify",
+     "time": "Settings",
+     "cards": [
+      [
+       "App Store",
+       "Subscriptions: 4 active"
+      ]
+     ]
+    },
+    {
+     "t": "check",
+     "items": [
+      [
+       true,
+       "Used in the last 30 days"
+      ],
+      [
+       false,
+       "Forgot I had it"
+      ],
+      [
+       false,
+       "Free trial I never used"
+      ]
+     ],
+     "img": "television"
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Subscribe",
+       "television"
+      ],
+      [
+       "Finish the show",
+       "clapper_board"
+      ],
+      [
+       "Cancel",
+       "cross_mark"
+      ],
+      [
+       "Next service",
+       "repeat_button"
+      ]
+     ]
+    },
+    {
+     "t": "cal",
+     "title": "Annual renewal",
+     "days": 31,
+     "start": 4,
+     "hi": [],
+     "mark": 14,
+     "note": "Note the date. Decide before it renews"
+    }
+   ],
+   "hook_img": "television"
+  },
+  {
+   "label": "SIDE HUSTLES",
+   "q": "Everyone makes the same promise in January. Someone gets paid for it.",
+   "a": "Could be you",
+   "slides": [
+    [
+     "Home organizing.",
+     "Decluttering is a classic new-year goal."
+    ],
+    [
+     "Beginner fitness coaching.",
+     "New gym members often want a plan."
+    ],
+    [
+     "Bookkeeping help.",
+     "Small businesses prepare for tax season early in the year."
+    ],
+    [
+     "Match it to your skill.",
+     "Choose the one you can deliver well."
+    ],
+    [
+     "Start with one client.",
+     "Prove it works before you scale."
+    ]
+   ],
+   "takeaway": "Pick one idea and message five people who might need it this week.",
+   "series": null,
+   "caption": "Sell the fresh start.",
+   "hashtags": [
+    "#fyp",
+    "#smallbusinesstok",
+    "#businesstips",
+    "#solopreneur",
+    "#sidehustle",
+    "#foryou"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Messy closet",
+       "coat"
+      ],
+      [
+       "Organizer",
+       "broom"
+      ],
+      [
+       "Fresh start",
+       "sparkles"
+      ]
+     ]
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "New gym member",
+       "running_shoe"
+      ],
+      [
+       "No plan",
+       "thinking_face"
+      ],
+      [
+       "Coach with a plan",
+       "memo"
+      ]
+     ]
+    },
+    {
+     "t": "cal",
+     "title": "January",
+     "days": 31,
+     "start": 4,
+     "hi": [],
+     "mark": 2,
+     "note": "Tax season prep starts early in the year"
+    },
+    {
+     "t": "check",
+     "items": [
+      [
+       true,
+       "I can do this well"
+      ],
+      [
+       true,
+       "People around me need it"
+      ],
+      [
+       false,
+       "Just because it's trendy"
+      ]
+     ],
+     "img": "puzzle_piece"
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "1 client",
+       "briefcase"
+      ],
+      [
+       "Testimonial",
+       "scroll"
+      ],
+      [
+       "More clients",
+       "rocket"
+      ]
+     ]
+    }
+   ],
+   "hook_img": "broom"
+  },
+  {
+   "label": "CASE STUDY",
+   "q": "You pay Spotify every month. Guess where most of it goes.",
+   "a": "Not where you think",
+   "slides": [
+    [
+     "Two ways to listen.",
+     "A free tier with ads, or paid Premium."
+    ],
+    [
+     "Free is the funnel.",
+     "Free listeners can be invited to upgrade."
+    ],
+    [
+     "Premium pays most.",
+     "Subscriptions bring in most of Spotify's revenue."
+    ],
+    [
+     "Much of it is paid out.",
+     "A large share goes to rights holders for the music."
+    ],
+    [
+     "Lesson for founders.",
+     "A free tier works when it leads somewhere."
+    ]
+   ],
+   "takeaway": "If you sell something, design one free offer that leads to a paid one.",
+   "series": null,
+   "caption": "Free gets you in. Premium pays.",
+   "hashtags": [
+    "#foryou",
+    "#startup",
+    "#businesstips",
+    "#behindthescenes"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "vs",
+     "left": [
+      "Free",
+      "With ads",
+      "musical_notes"
+     ],
+     "right": [
+      "Premium",
+      "Paid",
+      "headphone"
+     ]
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Free listener",
+       "musical_notes"
+      ],
+      [
+       "Hits limits and ads",
+       "warning"
+      ],
+      [
+       "Upgrades",
+       "headphone"
+      ]
+     ]
+    },
+    {
+     "t": "big",
+     "text": "Premium",
+     "sub": "Subscriptions bring in most of Spotify's revenue",
+     "img": "headphone"
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Your subscription",
+       "credit_card"
+      ],
+      [
+       "Music service",
+       "headphone"
+      ],
+      [
+       "Large share to rights holders",
+       "musical_notes"
+      ]
+     ]
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Free offer",
+       "wrapped_gift"
+      ],
+      [
+       "Value proven",
+       "check_mark_button"
+      ],
+      [
+       "Paid offer",
+       "gem_stone"
+      ]
+     ]
+    }
+   ],
+   "hook_img": "headphone"
+  },
+  {
+   "label": "MONEY RULES",
+   "q": "Your paycheck can save money while you sleep.",
+   "a": "Here's the setup",
+   "slides": [
+    [
+     "Automate saving.",
+     "Schedule a transfer for payday."
+    ],
+    [
+     "Give money separate homes.",
+     "Bills, spending and savings in different accounts."
+    ],
+    [
+     "Put bills on autopay.",
+     "Fewer late fees and fewer decisions."
+    ],
+    [
+     "Set one money date a month.",
+     "Fifteen minutes to check your numbers."
+    ],
+    [
+     "Start small.",
+     "A tiny automatic amount beats a big plan you skip."
+    ]
+   ],
+   "takeaway": "Set up one automatic transfer to savings for your next payday.",
+   "series": null,
+   "caption": "Systems beat willpower. Part 3 of 3.",
+   "hashtags": [
+    "#fyp",
+    "#smallbusiness",
+    "#investing",
+    "#foryou"
+   ],
+   "nfa": true,
+   "visuals": [
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Payday",
+       "dollar_banknote"
+      ],
+      [
+       "Auto-transfer to savings",
+       "bank"
+      ],
+      [
+       "Spend what's left",
+       "shopping_bags"
+      ]
+     ]
+    },
+    {
+     "t": "split",
+     "parts": [
+      [
+       "Bills",
+       50
+      ],
+      [
+       "Spending",
+       30
+      ],
+      [
+       "Savings",
+       20
+      ]
+     ],
+     "img": "card_index_dividers"
+    },
+    {
+     "t": "notify",
+     "time": "1st of month",
+     "cards": [
+      [
+       "Autopay",
+       "Rent paid"
+      ],
+      [
+       "Autopay",
+       "Phone bill paid"
+      ]
+     ]
+    },
+    {
+     "t": "cal",
+     "title": "Money date",
+     "days": 31,
+     "start": 4,
+     "hi": [],
+     "mark": 1,
+     "note": "15 minutes, once a month"
+    },
+    {
+     "t": "vs",
+     "left": [
+      "Big plan",
+      "Skipped",
+      "scroll"
+     ],
+     "right": [
+      "$20 auto",
+      "Every payday",
+      "seedling"
+     ],
+     "example": true
+    }
+   ],
+   "hook_img": "money_bag"
+  },
+  {
+   "label": "WEALTH MINDSET",
+   "q": "That new planner won't save your 2027.",
+   "a": "This will",
+   "slides": [
+    [
+     "Goals set direction.",
+     "Systems decide what you actually do daily."
+    ],
+    [
+     "Motivation runs out.",
+     "Routines run on habit."
+    ],
+    [
+     "Make it tiny.",
+     "Five minutes a day is easier to keep."
+    ],
+    [
+     "Attach it to a habit.",
+     "Check your budget with your morning coffee."
+    ],
+    [
+     "Track the streak.",
+     "Seeing progress keeps you going."
+    ]
+   ],
+   "takeaway": "Turn one 2027 goal into a five-minute daily action starting this week.",
+   "series": null,
+   "caption": "Build systems, not wishes.",
+   "hashtags": [
+    "#fyp",
+    "#startup",
+    "#solopreneur",
+    "#foryou"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "vs",
+     "left": [
+      "Goal",
+      "Save more",
+      "bullseye"
+     ],
+     "right": [
+      "System",
+      "Auto-save on payday",
+      "gear"
+     ]
+    },
+    {
+     "t": "vs",
+     "left": [
+      "Motivation",
+      "Fades",
+      "fire"
+     ],
+     "right": [
+      "Routine",
+      "Repeats",
+      "repeat_button"
+     ]
+    },
+    {
+     "t": "big",
+     "text": "5 min",
+     "sub": "Small enough to do on your worst day",
+     "img": "stopwatch"
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Morning coffee",
+       "hot_beverage"
+      ],
+      [
+       "Open bank app",
+       "mobile_phone"
+      ],
+      [
+       "Check balance",
+       "check_mark_button"
+      ]
+     ]
+    },
+    {
+     "t": "cal",
+     "title": "Streak",
+     "days": 31,
+     "start": 4,
+     "hi": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+     ],
+     "mark": 19,
+     "note": "Don't break the chain"
+    }
+   ],
+   "hook_img": "spiral_notepad"
+  },
+  {
+   "label": "PSYCHOLOGY OF SELLING",
+   "q": "Look why gyms love your January sign-up.",
+   "a": "Read before you join",
+   "slides": [
+    [
+     "January is peak season.",
+     "It's one of the busiest months for gym sign-ups."
+    ],
+    [
+     "Low joining offers.",
+     "A cheap start makes saying yes easy."
+    ],
+    [
+     "Recurring fees.",
+     "The membership bills whether you go or not."
+    ],
+    [
+     "The crowds thin out.",
+     "Attendance often drops as the year goes on."
+    ],
+    [
+     "Buy for your real habits.",
+     "Try a short pass before a long contract."
+    ]
+   ],
+   "takeaway": "Read the cancellation terms before you sign any membership this January.",
+   "series": null,
+   "caption": "Buy the habit, not the hope.",
+   "hashtags": [
+    "#foryou",
+    "#businesstips",
+    "#behindthescenes",
+    "#sidehustle"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "cal",
+     "title": "January",
+     "days": 31,
+     "start": 4,
+     "hi": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "mark": 1,
+     "note": "Peak sign-up season"
+    },
+    {
+     "t": "receipt",
+     "title": "Gym offer",
+     "rows": [
+      [
+       "Joining fee",
+       "$0"
+      ],
+      [
+       "Monthly",
+       "$40"
+      ]
+     ],
+     "total": [
+      "Per year",
+      "$480"
+     ],
+     "img": "ticket"
+    },
+    {
+     "t": "vs",
+     "left": [
+      "You went",
+      "2 times",
+      "running_shoe"
+     ],
+     "right": [
+      "You paid",
+      "12 months",
+      "credit_card"
+     ],
+     "example": true
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Busy in January",
+       "fire"
+      ],
+      [
+       "Quieter by spring",
+       "seedling"
+      ],
+      [
+       "Still billed",
+       "credit_card"
+      ]
+     ]
+    },
+    {
+     "t": "check",
+     "items": [
+      [
+       true,
+       "Try a day pass"
+      ],
+      [
+       true,
+       "Read cancellation terms"
+      ],
+      [
+       false,
+       "Sign a 12-month contract day one"
+      ]
+     ],
+     "img": "memo"
+    }
+   ],
+   "hook_img": "stopwatch"
   }
  ]
 }
