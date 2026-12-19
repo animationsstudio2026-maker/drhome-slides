@@ -1,6 +1,5 @@
 # READ FIRST (owner instructions, Dec 18, 2026) — these override older rules in the task prompt
-- FULLY AUTOMATED: the owner does nothing by hand. Schedule every post with autoPublish TRUE and tiktokData.autoAddMusic TRUE. Never schedule posts that need manual publishing.
-- Saved sounds: no API (TikTok or Metricool) can use the owner's saved/favorite sounds, so TikTok's auto-added recommended music is used.
+- PUBLISHING (updated Dec 19): schedule every post with autoPublish FALSE and tiktokData.autoAddMusic FALSE. Metricool then sends the owner a phone notification at each slot and he posts it in TikTok with a sound from his saved sounds (no API can pick saved sounds). Also: Metricool's Free plan publishes only 20 posts per calendar month; auto-publish posts fail with "You have reached your Metricool account limit" once it is used up.
 - Hooks: do NOT use "Are you serious about ...?" / "Then learn ...". Use the curiosity hook rules below (slide 1 never reveals the lesson).
 - Every carousel: relatable everyday purchase/app/brand, 3D images on every slide (hook_img + visuals), no emoji glyphs, hashtags from the three groups below.
 - Render at most 3 carousels in parallel (memory). Check a contact sheet before pushing.
