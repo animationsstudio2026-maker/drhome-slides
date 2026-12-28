@@ -4994,7 +4994,7 @@
   },
   {
    "label": "WEALTH MINDSET",
-   "q": "Most New Year money goals fail by February. Look at how they're written.",
+   "q": "Your New Year money goal may already be broken. Look how it's written.",
    "a": "Slide 2 shows it",
    "slides": [
     [
@@ -5279,23 +5279,23 @@
      ]
     },
     {
-     "t": "split",
-     "parts": [
+     "t": "check",
+     "items": [
       [
-       "Phone",
-       1
+       true,
+       "Phone"
       ],
       [
-       "Earbuds",
-       1
+       true,
+       "Earbuds"
       ],
       [
-       "Laptop",
-       1
+       true,
+       "Laptop"
       ],
       [
-       "Cloud",
-       1
+       true,
+       "Cloud storage"
       ]
      ],
      "img": "link"
