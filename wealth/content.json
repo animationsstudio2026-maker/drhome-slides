@@ -4882,6 +4882,695 @@
     }
    ],
    "hook_img": "stopwatch"
+  },
+  {
+   "label": "SIDE HUSTLES",
+   "q": "That side hustle you keep planning? Here's why it never starts.",
+   "a": "Day 1 is the trap",
+   "slides": [
+    [
+     "Week 1: pick one skill.",
+     "Choose something people already pay for."
+    ],
+    [
+     "Week 2: find three buyers.",
+     "Ask people you know who needs it."
+    ],
+    [
+     "Week 3: sell a small version.",
+     "One simple offer at one clear price."
+    ],
+    [
+     "Week 4: deliver and ask.",
+     "Do great work, then ask for feedback."
+    ],
+    [
+     "Day 30: decide.",
+     "Keep, fix or drop it based on what happened."
+    ]
+   ],
+   "takeaway": "Write down one skill tonight and three people who might pay for it.",
+   "series": null,
+   "caption": "Thirty days beats someday.",
+   "hashtags": [
+    "#fyp",
+    "#sidehustle",
+    "#entrepreneur",
+    "#solopreneur",
+    "#smallbusinesstok"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "check",
+     "items": [
+      [
+       true,
+       "Design"
+      ],
+      [
+       true,
+       "Writing"
+      ],
+      [
+       true,
+       "Editing"
+      ],
+      [
+       false,
+       "Ten ideas at once"
+      ]
+     ],
+     "img": "light_bulb"
+    },
+    {
+     "t": "notify",
+     "time": "Week 2",
+     "cards": [
+      [
+       "Messages",
+       "Hey, do you still need help with that?"
+      ],
+      [
+       "Messages",
+       "Yes! How much?"
+      ]
+     ]
+    },
+    {
+     "t": "big",
+     "text": "One offer",
+     "sub": "Small, clear, one price",
+     "img": "package"
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Deliver",
+       "check_mark_button"
+      ],
+      [
+       "Ask for feedback",
+       "memo"
+      ],
+      [
+       "Improve",
+       "gear"
+      ]
+     ]
+    },
+    {
+     "t": "cal",
+     "title": "30-day test",
+     "days": 31,
+     "start": 2,
+     "hi": [],
+     "mark": 30,
+     "note": "Decide with real results"
+    }
+   ],
+   "hook_img": "rocket"
+  },
+  {
+   "label": "WEALTH MINDSET",
+   "q": "Most New Year money goals fail by February. Look at how they're written.",
+   "a": "Slide 2 shows it",
+   "slides": [
+    [
+     "Vague goals don't move.",
+     "\"Save more\" gives you nothing to measure."
+    ],
+    [
+     "Pick one number.",
+     "One amount, one date, written down."
+    ],
+    [
+     "Make it yours.",
+     "Choose a number that fits your income, not someone else's."
+    ],
+    [
+     "Break it down.",
+     "Divide it by 12 months, then by paychecks."
+    ],
+    [
+     "Tomorrow: automate it.",
+     "Part 2 shows how to make it happen weekly."
+    ]
+   ],
+   "takeaway": "Write one money number for 2027 and the date you want to hit it.",
+   "series": "Part 2 tomorrow",
+   "caption": "One number. One year. Part 1 of 3.",
+   "hashtags": [
+    "#fyp",
+    "#entrepreneurship",
+    "#investing",
+    "#businesstips",
+    "#foryou"
+   ],
+   "nfa": true,
+   "visuals": [
+    {
+     "t": "vs",
+     "left": [
+      "Save more",
+      "No number",
+      "thinking_face"
+     ],
+     "right": [
+      "Save $2,400",
+      "By Dec 31",
+      "bullseye"
+     ],
+     "example": true
+    },
+    {
+     "t": "big",
+     "text": "1 number",
+     "sub": "One amount, one date",
+     "img": "bullseye"
+    },
+    {
+     "t": "check",
+     "items": [
+      [
+       true,
+       "Fits your income"
+      ],
+      [
+       true,
+       "Has a deadline"
+      ],
+      [
+       false,
+       "Copied from someone online"
+      ]
+     ],
+     "img": "memo"
+    },
+    {
+     "t": "receipt",
+     "title": "Break it down",
+     "rows": [
+      [
+       "Yearly goal",
+       "$2,400"
+      ],
+      [
+       "Per month",
+       "$200"
+      ],
+      [
+       "Per paycheck (2/mo)",
+       "$100"
+      ]
+     ],
+     "total": [
+      "Per paycheck",
+      "$100"
+     ]
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Number",
+       "bullseye"
+      ],
+      [
+       "Plan",
+       "spiral_calendar"
+      ],
+      [
+       "Automate",
+       "gear"
+      ]
+     ]
+    }
+   ],
+   "hook_img": "bullseye"
+  },
+  {
+   "label": "PSYCHOLOGY OF SELLING",
+   "q": "Notice how every ad changes in January?",
+   "a": "They're selling your resolutions",
+   "slides": [
+    [
+     "January has a script.",
+     "Gyms, diet apps and planners lean into new starts."
+    ],
+    [
+     "They sell the identity.",
+     "Ads show who you'll become, not the product."
+    ],
+    [
+     "Annual plans lock you in.",
+     "Paying upfront feels committed before you've tried it."
+    ],
+    [
+     "Motivation fades. Billing doesn't.",
+     "Renewals keep charging after the excitement ends."
+    ],
+    [
+     "Buy the habit first.",
+     "Try free or monthly before paying for the year."
+    ]
+   ],
+   "takeaway": "Before buying anything for a resolution, do the habit for two weeks first.",
+   "series": null,
+   "caption": "Your resolution is their sales season.",
+   "hashtags": [
+    "#fyp",
+    "#businesstips",
+    "#behindthescenes",
+    "#entrepreneur",
+    "#foryou"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "cal",
+     "title": "January",
+     "days": 31,
+     "start": 5,
+     "hi": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "mark": 1,
+     "note": "Ads built around new starts"
+    },
+    {
+     "t": "vs",
+     "left": [
+      "Product",
+      "A gym bag",
+      "running_shoe"
+     ],
+     "right": [
+      "Identity",
+      "A new you",
+      "smiling_face_with_sunglasses"
+     ]
+    },
+    {
+     "t": "vs",
+     "left": [
+      "Monthly",
+      "Easy to stop",
+      "spiral_calendar"
+     ],
+     "right": [
+      "Annual",
+      "Paid upfront",
+      "locked"
+     ]
+    },
+    {
+     "t": "notify",
+     "time": "March",
+     "cards": [
+      [
+       "Bank",
+       "Annual plan renewed"
+      ],
+      [
+       "Calendar",
+       "Gym: last visit 6 weeks ago"
+      ]
+     ]
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Do the habit",
+       "running_shoe"
+      ],
+      [
+       "Two weeks",
+       "stopwatch"
+      ],
+      [
+       "Then buy",
+       "shopping_bags"
+      ]
+     ]
+    }
+   ],
+   "hook_img": "running_shoe"
+  },
+  {
+   "label": "CASE STUDY",
+   "q": "Why is it so hard to leave your iPhone?",
+   "a": "It was designed that way",
+   "slides": [
+    [
+     "It's not just a phone.",
+     "Watch, earbuds, laptop and cloud all work together."
+    ],
+    [
+     "Each device adds a reason.",
+     "The more you own, the more switching costs."
+    ],
+    [
+     "Your stuff lives there.",
+     "Photos, messages and apps sit in one system."
+    ],
+    [
+     "Services keep earning.",
+     "Apple reports services as a major revenue line after iPhone."
+    ],
+    [
+     "Lesson for founders.",
+     "Sell products that make your other products better."
+    ]
+   ],
+   "takeaway": "If you sell something, add one offer that makes your main offer more useful.",
+   "series": null,
+   "caption": "They sell a system, not a phone.",
+   "hashtags": [
+    "#fyp",
+    "#apple",
+    "#startup",
+    "#businesstips",
+    "#behindthescenes"
+   ],
+   "nfa": false,
+   "visuals": [
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Phone",
+       "mobile_phone"
+      ],
+      [
+       "Earbuds",
+       "headphone"
+      ],
+      [
+       "Laptop",
+       "laptop"
+      ]
+     ]
+    },
+    {
+     "t": "split",
+     "parts": [
+      [
+       "Phone",
+       1
+      ],
+      [
+       "Earbuds",
+       1
+      ],
+      [
+       "Laptop",
+       1
+      ],
+      [
+       "Cloud",
+       1
+      ]
+     ],
+     "img": "link"
+    },
+    {
+     "t": "check",
+     "items": [
+      [
+       true,
+       "Photos"
+      ],
+      [
+       true,
+       "Messages"
+      ],
+      [
+       true,
+       "Apps you paid for"
+      ]
+     ],
+     "img": "locked"
+    },
+    {
+     "t": "big",
+     "text": "Services",
+     "sub": "A major revenue line after iPhone",
+     "img": "repeat_button"
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Main product",
+       "package"
+      ],
+      [
+       "Add-on",
+       "puzzle_piece"
+      ],
+      [
+       "Customer stays",
+       "key"
+      ]
+     ]
+    }
+   ],
+   "hook_img": "mobile_phone"
+  },
+  {
+   "label": "WEALTH MINDSET",
+   "q": "You picked your 2027 number. Here's why most people still miss it.",
+   "a": "It's not willpower",
+   "slides": [
+    [
+     "Goals need a weekly action.",
+     "A yearly number only moves week by week."
+    ],
+    [
+     "Make it automatic.",
+     "Set the transfer to run on payday."
+    ],
+    [
+     "Track it in 10 minutes.",
+     "One weekly check: are you on pace?"
+    ],
+    [
+     "Miss a week? Restart.",
+     "One bad week is not a failed year."
+    ],
+    [
+     "Tomorrow: your rules.",
+     "Part 3 turns this into rules you keep."
+    ]
+   ],
+   "takeaway": "Pick one day a week for a 10-minute check on your number.",
+   "series": "Part 3 tomorrow",
+   "caption": "Habits that compound. Part 2 of 3.",
+   "hashtags": [
+    "#fyp",
+    "#smallbusiness",
+    "#investing",
+    "#solopreneur",
+    "#foryou"
+   ],
+   "nfa": true,
+   "visuals": [
+    {
+     "t": "vs",
+     "left": [
+      "Yearly goal",
+      "Feels far",
+      "hourglass_done"
+     ],
+     "right": [
+      "Weekly step",
+      "Feels doable",
+      "check_mark_button"
+     ]
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Payday",
+       "dollar_banknote"
+      ],
+      [
+       "Auto-transfer",
+       "gear"
+      ],
+      [
+       "Goal grows",
+       "chart_increasing"
+      ]
+     ]
+    },
+    {
+     "t": "check",
+     "items": [
+      [
+       true,
+       "Saved this week?"
+      ],
+      [
+       true,
+       "Spending on plan?"
+      ],
+      [
+       false,
+       "Skip the check"
+      ]
+     ],
+     "img": "stopwatch"
+    },
+    {
+     "t": "big",
+     "text": "Restart",
+     "sub": "One missed week is not a failed year",
+     "img": "repeat_button"
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Number",
+       "bullseye"
+      ],
+      [
+       "Weekly habit",
+       "spiral_calendar"
+      ],
+      [
+       "Rules",
+       "scroll"
+      ]
+     ]
+    }
+   ],
+   "hook_img": "stopwatch"
+  },
+  {
+   "label": "WEALTH MINDSET",
+   "q": "Wealthy people don't decide every purchase. They decided once.",
+   "a": "Steal their rules",
+   "slides": [
+    [
+     "Rules beat decisions.",
+     "Fewer choices means fewer impulse buys."
+    ],
+    [
+     "Rule 1: pay yourself first.",
+     "Savings leave before spending starts."
+    ],
+    [
+     "Rule 2: no new debt for wants.",
+     "Wants wait until the cash is there."
+    ],
+    [
+     "Rule 3: big buys need a plan.",
+     "Anything large gets a date and a savings target."
+    ],
+    [
+     "Write them down.",
+     "Three rules on paper. Review them each month."
+    ]
+   ],
+   "takeaway": "Write your three money rules for 2027 and keep them where you'll see them.",
+   "series": null,
+   "caption": "Your 2027 money rules. Part 3 of 3.",
+   "hashtags": [
+    "#fyp",
+    "#entrepreneur",
+    "#investing",
+    "#businesstips",
+    "#foryou"
+   ],
+   "nfa": true,
+   "visuals": [
+    {
+     "t": "vs",
+     "left": [
+      "Decide every time",
+      "Tiring",
+      "thinking_face"
+     ],
+     "right": [
+      "Decide once",
+      "Rule",
+      "scroll"
+     ]
+    },
+    {
+     "t": "flow",
+     "steps": [
+      [
+       "Paycheck",
+       "dollar_banknote"
+      ],
+      [
+       "Savings first",
+       "bank"
+      ],
+      [
+       "Then spend",
+       "shopping_bags"
+      ]
+     ]
+    },
+    {
+     "t": "check",
+     "items": [
+      [
+       true,
+       "Needs"
+      ],
+      [
+       true,
+       "Wants paid in cash"
+      ],
+      [
+       false,
+       "Wants on new debt"
+      ]
+     ],
+     "img": "credit_card"
+    },
+    {
+     "t": "cal",
+     "title": "Big buy plan",
+     "days": 31,
+     "start": 5,
+     "hi": [],
+     "mark": 28,
+     "note": "A date and a savings target"
+    },
+    {
+     "t": "check",
+     "items": [
+      [
+       true,
+       "Pay yourself first"
+      ],
+      [
+       true,
+       "No new debt for wants"
+      ],
+      [
+       true,
+       "Big buys need a plan"
+      ]
+     ],
+     "img": "scroll"
+    }
+   ],
+   "hook_img": "scroll"
   }
  ]
 }
